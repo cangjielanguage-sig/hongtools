@@ -2,6 +2,8 @@
 
 **Hongtools** 为仓颉语言提供一系列的实用宏，包括自动实现序列化接口、获取变量名称字符串等工具。
 
+![Hongtools](doc/readme_image/hongtools.png)
+
 ## 请给我帮个忙！
 
 我正在申请成为[微软学生大使](https://mvp.microsoft.com/zh-CN/studentambassadors?wt.mc_id=studentamb_401116)，请点击 [这个链接](https://mvp.microsoft.com/?wt.mc_id=studentamb_401116) 贡献一次PV，祝我一臂之力！
