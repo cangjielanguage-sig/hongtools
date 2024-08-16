@@ -1,6 +1,6 @@
-package fluent_cj_macros.test
+package hongtools.test
 
-import fluent_cj_macros.Nameof
+import hongtools.Nameof
 
 import std.unittest.*
 import std.unittest.testmacro.*

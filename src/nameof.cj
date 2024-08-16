@@ -1,4 +1,4 @@
-macro package fluent_cj_macros
+macro package hongtools
 
 import std.ast.*
 

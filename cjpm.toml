@@ -5,7 +5,7 @@
   compile-option = "--debug-macro"
   description = "nothing here"
   link-option = ""
-  name = "fluent_cj_macros"
+  name = "hongtools"
   output-type = "static"
   src-dir = ""
   target-dir = ""
