@@ -23,25 +23,21 @@ public macro HTSerializable(input: Tokens): Tokens {
     )
 
     for (i in classMember.memberVar) {
-        quoteOfSerialize += 
-            quote(
-                .add(
-                    field<$(i.declType)>(
-                        $(buildTokenWithQuotation(i.identifier.value)),$(i.identifier)
-                    )
-                )
-            )
+        quoteOfSerialize += quote(
+            .add(field<$(i.declType)>(
+                $(buildTokenWithQuotation(i.identifier.value)),
+                $(i.identifier)
+            ))
+        )
     }
     
     for (i in classMember.memberVarInPrimaryCtor) {
-        quoteOfSerialize += 
-            quote(
-                .add(
-                    field<$(i.paramType)>(
-                        $(buildTokenWithQuotation(i.identifier.value)),$(i.identifier)
-                    )
-                )
-            )
+        quoteOfSerialize += quote(
+            .add(field<$(i.paramType)>(
+                $(buildTokenWithQuotation(i.identifier.value)),
+                $(i.identifier)
+            ))
+        )
     }
 
     quoteOfSerialize += quote(})
@@ -50,11 +46,13 @@ public macro HTSerializable(input: Tokens): Tokens {
 
     // 添加反序列化方法
     var quoteOfDeserialize = quote(
-        public static func deserialize(dm: DataModel): $(classDecl.identifier) {
-        let dms = match (dm) {
-            case d: DataModelStruct => d
-            case _ => throw Exception("this data is not DataModelStruct")
-        }
+        public static func deserialize(dm: DataModel): $(
+            classDecl.identifier
+        ) {
+            let dms = match (dm) {
+                case d: DataModelStruct => d
+                case _ => throw Exception("this data is not DataModelStruct")
+            }
         $(classDecl.identifier)\(
     )
     
@@ -65,8 +63,11 @@ public macro HTSerializable(input: Tokens): Tokens {
         } else {
             quoteOfDeserialize += quote(,)
         }
-        quoteOfDeserialize += 
-            quote($(i.declType).deserialize(dms.get($(buildTokenWithQuotation(i.identifier.value)))))
+        quoteOfDeserialize += quote(
+            $(i.declType).deserialize(dms.get($(
+                buildTokenWithQuotation(i.identifier.value)
+            )))
+        )
     }
 
     for (i in classMember.memberVarInPrimaryCtor) {
@@ -75,8 +76,11 @@ public macro HTSerializable(input: Tokens): Tokens {
         } else {
             quoteOfDeserialize += quote(,)
         }
-        quoteOfDeserialize += 
-            quote($(i.paramType).deserialize(dms.get($(buildTokenWithQuotation(i.identifier.value)))))
+        quoteOfDeserialize += quote(
+            $(i.paramType).deserialize(dms.get($(
+                buildTokenWithQuotation(i.identifier.value)
+            )))
+        )
     }
 
     quoteOfDeserialize += quote(\)})

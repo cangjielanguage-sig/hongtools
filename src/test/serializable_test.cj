@@ -55,7 +55,10 @@ class TestSerializable {
         let result = A.deserialize(dataModel)
         let newDataModel = result.serialize()
 
-        @Assert(jsonStr.removeAllBlank(),newDataModel.toJson().toJsonString().removeAllBlank())
+        @Assert(
+            jsonStr.removeAllBlank(),
+            newDataModel.toJson().toJsonString().removeAllBlank()
+        )
     }
 
     @TestCase
@@ -76,7 +79,10 @@ class TestSerializable {
         let result = B.deserialize(dataModel)
         let newDataModel = result.serialize()
 
-        @Assert(jsonStr.removeAllBlank(),newDataModel.toJson().toJsonString().removeAllBlank())
+        @Assert(
+            jsonStr.removeAllBlank(),
+            newDataModel.toJson().toJsonString().removeAllBlank()
+        )
     }
     
 }
