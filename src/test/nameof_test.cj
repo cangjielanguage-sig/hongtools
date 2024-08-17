@@ -1,9 +1,7 @@
 package hongtools.test
 
-import hongtools.Nameof
-
-import std.unittest.*
 import std.unittest.testmacro.*
+import hongtools.macros.Nameof
 
 class MyClass {
     public MyClass(

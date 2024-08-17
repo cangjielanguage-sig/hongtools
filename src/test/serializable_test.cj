@@ -1,9 +1,7 @@
 package hongtools.test
 
-import hongtools.macros.*
-
-import std.unittest.*
 import std.unittest.testmacro.*
+import hongtools.macros.*
 
 @HTSerializable
 class A {

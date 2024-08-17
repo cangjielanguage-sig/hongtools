@@ -1,4 +1,4 @@
-macro package hongtools
+macro package hongtools.macros
 
 import std.ast.*
 
