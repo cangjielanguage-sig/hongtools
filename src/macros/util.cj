@@ -1,0 +1,164 @@
+macro package hongtools.macros
+
+import std.collection.*
+import std.ast.*
+
+/**
+ * class的描述类
+ */
+class ClassMember {
+    // 主构造函数
+    public let primaryCtor = ArrayList<PrimaryCtorDecl>()
+
+    // 主构造函数中定义的成员变量
+    public var memberVarInPrimaryCtor = ArrayList<FuncParam>()
+
+    // 成员变量
+    public let memberVar = ArrayList<VarDecl>()
+
+    // 静态成员变量
+    public let staticMemberVar = ArrayList<VarDecl>()
+
+    // 成员函数
+    public let memberFunc = ArrayList<FuncDecl>()
+
+    // 静态成员函数
+    public let staticMemberFunc = ArrayList<FuncDecl>()
+
+    // 其他 暂未解析的成员
+    public let unknown = ArrayList<Decl>()
+
+    /**
+      * 解析类成员
+      */
+    public static func classifyMembers(classDecl: ClassDecl): ClassMember {
+        let classMember = ClassMember()
+
+        for (i in classDecl.body.decls) {
+            match(i) {
+                case varDecl: VarDecl => 
+                    if (isStaticVarDecl(varDecl)) {
+                        classMember.staticMemberVar.append(varDecl)
+                    } else {
+                        classMember.memberVar.append(varDecl)
+                    }      
+                case funcDecl: FuncDecl => 
+                    if (isStaticFuncDecl(funcDecl)) {
+                        classMember.staticMemberFunc.append(funcDecl)
+                    } else {
+                        classMember.memberFunc.append(funcDecl)
+                    }
+                case primaryCtorDecl: PrimaryCtorDecl => classMember.primaryCtor.append(primaryCtorDecl)
+                case _ => classMember.unknown.append(i)
+            }
+        }
+
+        // 解析类中成员
+        if (!classMember.primaryCtor.isEmpty()) {
+            classMember.memberVarInPrimaryCtor = parseMemberVarInPriCtor(classMember.primaryCtor[0])
+        }
+
+        return classMember
+    }
+
+    /**
+     * 解析为Decl
+     */
+    public func decls(){
+        let declList = ArrayList<Decl>()
+        
+        for (i in primaryCtor) { declList.append(i) }
+        for (i in memberVar) { declList.append(i) }
+        for (i in staticMemberVar) { declList.append(i) }
+        for (i in memberFunc) { declList.append(i) }
+        for (i in staticMemberFunc) { declList.append(i) }
+        for (i in unknown) { declList.append(i) }
+        
+        return declList
+    }
+}
+
+
+// ——————————————————————————————————————
+/**
+ * 分类小工具
+ */
+func isStaticVarDecl(varDecl: VarDecl): Bool {
+    for (i in varDecl.modifiers) {
+        if (i.keyword.kind == STATIC) {
+            return true
+        }
+    }
+    return false
+}
+
+func isStaticFuncDecl(funcDecl: FuncDecl): Bool {
+    for (i in funcDecl.modifiers) {
+        if (i.keyword.kind == STATIC) {
+            return true
+        }
+    }
+    return false
+}
+
+func isMemberVarInPriCtor(funcParam: FuncParam): Bool {
+    if (!funcParam.keyword.value.isEmpty()) {
+        return true
+    }
+    return false
+}
+
+
+// ——————————————————————————————————————
+/**
+ * 构建小工具
+ */
+
+func buildTokenWithQuotation(value: String) {
+    return Token(STRING_LITERAL,value)
+}
+
+
+// ——————————————————————————————————————
+/**
+ * 解析小工具
+ */
+func parseMemberVarInPriCtor(primaryCtorDecl: PrimaryCtorDecl) {
+    let memberList = ArrayList<FuncParam>()
+    for (i in primaryCtorDecl.funcParams) {
+        if (isMemberVarInPriCtor(i)) {
+            memberList.append(i)
+        }
+    }
+    return memberList
+}
+
+
+// ——————————————————————————————————————
+/**
+ * 自定义异常类
+ */
+class MacroPositionException <: Exception {
+    init(message: String) {
+        super(message)
+    }
+}
+
+
+// ——————————————————————————————————————
+/**
+ * 断言宏类型并解析
+ */
+func assertModifyClass(input: Tokens): ClassDecl {
+    try{
+        let classDecl : ClassDecl = ClassDecl(input)
+
+        return classDecl
+    } catch(e: ASTException) {
+        diagReport(DiagReportLevel.ERROR, input,
+            "The macro must be with Class",
+            "Expected with class")
+
+        throw MacroPositionException("Macro without modifier class")
+    }
+}
