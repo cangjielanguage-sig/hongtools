@@ -1,6 +1,6 @@
-# Hongtools
+# Hongtools / 红兔
 
-**Hongtools** 为仓颉语言提供一系列的实用宏，包括自动实现序列化接口、获取变量名称字符串等工具。
+**Hongtools / 红兔** 为仓颉语言提供一系列的实用宏，包括自动实现序列化接口、获取变量名称字符串等工具。
 
 ![Hongtools](doc/readme_image/hongtools.png)
 
