@@ -1,6 +1,5 @@
 macro package hongtools.macros
 
-import std.ast.*
 public import serialization.serialization.*
 public import encoding.json.*
 

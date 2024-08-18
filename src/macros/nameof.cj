@@ -1,7 +1,5 @@
 macro package hongtools.macros
 
-import std.ast.*
-
 public macro Nameof(input: Tokens): Tokens {
     if (input.size < 1) {
         diagReport(
