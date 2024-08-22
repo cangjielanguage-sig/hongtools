@@ -8,9 +8,7 @@ public macro HTHashable(input: Tokens): Tokens {
     let classMember = ClassMember.classifyMembers(classDecl)
 
     // 添加接口
-    let refTypeOfHash = RefType(
-        quote(Hashable)
-    )
+    let refTypeOfHash = RefType(quote(Hashable))
 
     classDecl.superTypes.append(refTypeOfHash)
 
@@ -21,7 +19,7 @@ public macro HTHashable(input: Tokens): Tokens {
             
     )
 
-     for (i in classMember.memberVar) {
+    for (i in classMember.memberVar) {
         quoteOfHash += quote(
             hasher.write($(i.identifier).hashCode())
 

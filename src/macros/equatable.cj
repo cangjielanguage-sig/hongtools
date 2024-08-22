@@ -6,12 +6,10 @@ public macro HTEquatable(input: Tokens): Tokens {
     let classDecl = assertModifyClass(input)
 
     let classMember = ClassMember.classifyMembers(classDecl)
-    
+
     // 添加接口
-    let refTypeOfEqual = RefType(
-        quote(Equal<$(classDecl.identifier)>)
-    )
-    
+    let refTypeOfEqual = RefType(quote(Equal<$(classDecl.identifier)>))
+
     classDecl.superTypes.append(refTypeOfEqual)
 
     // 添加 == 方法

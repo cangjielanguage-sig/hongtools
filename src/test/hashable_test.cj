@@ -32,9 +32,7 @@ class HashClassB {
 }
 
 @HTHashable
-class HashClassC {
-
-}
+class HashClassC {}
 
 @Test
 class TestHashable {
