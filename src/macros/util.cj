@@ -144,9 +144,19 @@ func parseParamList(attr: Tokens): Map<String, Expr> {
 
     while (attr.size != 0) {
         let expr = parseExpr(attr)
+        var endPos = 0
+        do {
+            endPos++
+        } while (endPos < attr.size && attr[endPos].pos != expr.endPos)
+
         let exprTokens = expr.toTokens()
 
-        for (_ in 0..exprTokens.size) {
+        for (_ in 0..endPos) {
+            attr.remove(0)
+        }
+        
+        // trim new lines
+        while (attr.size > 0 && attr[0].kind == NL) {
             attr.remove(0)
         }
 
@@ -169,6 +179,11 @@ func parseParamList(attr: Tokens): Map<String, Expr> {
         }
 
         if (attr.size != 0) {
+            attr.remove(0)
+        }
+
+        // trim new lines
+        while (attr.size > 0 && attr[0].kind == NL) {
             attr.remove(0)
         }
 
