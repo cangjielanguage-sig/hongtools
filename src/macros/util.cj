@@ -130,6 +130,15 @@ func parseMemberVarInPriCtor(primaryCtorDecl: PrimaryCtorDecl) {
     return memberList
 }
 
+/**
+ * Parameter list for the parse macro
+ *
+ * Example of a parsed macro call:
+ * @ Ma[a = 1, b = "2"]
+ *
+ * @param attr Tokens of the macro's attributes
+ * @return A map with keys as parameter names and values as corresponding Expr
+*/
 func parseParamList(attr: Tokens): Map<String, Expr> {
     let assignMap = HashMap<String, Expr>()
 
