@@ -102,10 +102,7 @@ func isStaticFuncDecl(funcDecl: FuncDecl): Bool {
 }
 
 func isMemberVarInPriCtor(funcParam: FuncParam): Bool {
-    if (!funcParam.keyword.value.isEmpty()) {
-        return true
-    }
-    return false
+    !funcParam.keyword.value.isEmpty()
 }
 
 
@@ -115,7 +112,7 @@ func isMemberVarInPriCtor(funcParam: FuncParam): Bool {
  */
 
 func buildTokenWithQuotation(value: String) {
-    return Token(STRING_LITERAL,value)
+    Token(STRING_LITERAL, value)
 }
 
 
@@ -140,7 +137,7 @@ func parseParamList(attr: Tokens): Map<String, Expr> {
         let expr = parseExpr(attr)
         let exprTokens = expr.toTokens()
 
-        for (i in 0..exprTokens.size) {
+        for (_ in 0..exprTokens.size) {
             attr.remove(0)
         }
 
@@ -189,10 +186,10 @@ class MacroPositionException <: Exception {
  */
 func assertModifyClass(input: Tokens): ClassDecl {
     try{
-        let classDecl : ClassDecl = ClassDecl(input)
+        let classDecl: ClassDecl = ClassDecl(input)
 
         return classDecl
-    } catch(e: ASTException) {
+    } catch (e: ASTException) {
         diagReport(DiagReportLevel.ERROR, input,
             "The macro must be with Class",
             "Expected with class")

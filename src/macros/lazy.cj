@@ -22,7 +22,6 @@ private func lazy(
     
     r += if (isThreadSafe) {
         let mutex = Token(IDENTIFIER, "__lazy_mutex_" + identifier.value)
-        mutex.dump()
         quote(
             private $(staticModifier) let $(mutex) = ReentrantMutex()
             $(modifiers.toTokens()) prop $(identifier): $(decl.declType) {
