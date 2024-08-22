@@ -2,7 +2,7 @@ macro package hongtools.macros
 
 import std.ast.*
 
-public macro HTEquals(input: Tokens): Tokens {
+public macro HTEquatable(input: Tokens): Tokens {
     let classDecl = assertModifyClass(input)
 
     let classMember = ClassMember.classifyMembers(classDecl)
@@ -14,7 +14,7 @@ public macro HTEquals(input: Tokens): Tokens {
     
     classDecl.superTypes.append(refTypeOfEqual)
 
-    // 添加方法
+    // 添加 == 方法
     var quoteOfEqual = quote(
         public operator func ==(rhs: $(classDecl.identifier)): Bool {
             return 
@@ -47,6 +47,15 @@ public macro HTEquals(input: Tokens): Tokens {
     quoteOfEqual += quote(})
 
     classMember.memberFunc.append(FuncDecl(quoteOfEqual))
+
+    // 添加 != 方法
+    var quoteOfNotEqual = quote(
+        public operator func !=(rhs: $(classDecl.identifier)): Bool {
+            return !(this == rhs)
+        }
+    )
+
+    classMember.memberFunc.append(FuncDecl(quoteOfNotEqual))
 
     // 重新构造类
     classDecl.body.decls = classMember.decls()
