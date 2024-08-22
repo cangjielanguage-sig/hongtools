@@ -24,7 +24,7 @@ public macro HTSerializable(input: Tokens): Tokens {
     for (i in classMember.memberVar) {
         quoteOfSerialize += quote(
             .add(field<$(i.declType)>(
-                $(buildTokenWithQuotation(i.identifier.value)),
+                $(buildTokenWithQuotation(removeAllBackquote(i.identifier.value))),
                 $(i.identifier)
             ))
         )
@@ -33,7 +33,7 @@ public macro HTSerializable(input: Tokens): Tokens {
     for (i in classMember.memberVarInPrimaryCtor) {
         quoteOfSerialize += quote(
             .add(field<$(i.paramType)>(
-                $(buildTokenWithQuotation(i.identifier.value)),
+                $(buildTokenWithQuotation(removeAllBackquote(i.identifier.value))),
                 $(i.identifier)
             ))
         )
@@ -64,7 +64,7 @@ public macro HTSerializable(input: Tokens): Tokens {
         }
         quoteOfDeserialize += quote(
             $(i.declType).deserialize(dms.get($(
-                buildTokenWithQuotation(i.identifier.value)
+                buildTokenWithQuotation(removeAllBackquote(i.identifier.value))
             )))
         )
     }
@@ -77,7 +77,7 @@ public macro HTSerializable(input: Tokens): Tokens {
         }
         quoteOfDeserialize += quote(
             $(i.paramType).deserialize(dms.get($(
-                buildTokenWithQuotation(i.identifier.value)
+                buildTokenWithQuotation(removeAllBackquote(i.identifier.value))
             )))
         )
     }

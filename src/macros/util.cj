@@ -115,6 +115,17 @@ func buildTokenWithQuotation(value: String) {
     Token(STRING_LITERAL, value)
 }
 
+func removeAllBackquote(value: String) {
+    let builder = StringBuilder()
+    
+    for (i in value) {
+        if (Rune(i) != r'`') {
+            builder.append(Rune(i))
+        }
+    }
+
+    return builder.toString()
+}
 
 // ——————————————————————————————————————
 /**

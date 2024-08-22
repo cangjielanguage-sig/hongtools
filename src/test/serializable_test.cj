@@ -23,6 +23,25 @@ class B {
     ) {}
 }
 
+@HTSerializable
+class `type` {
+    `type`(
+        public let `const`: Int64,
+        public let `let`: Int64,
+        public let `var`: Int64
+    ){}
+}
+
+@HTSerializable
+class Type {
+    Type(
+        public let `const`: Int64,
+        public let `let`: Int64,
+        public let `var`: Int64,
+        public let aaa: Int64
+    ){}
+}
+
 extend String {
     public func removeAllBlank(): String {
         let builder = StringBuilder()
@@ -82,5 +101,50 @@ class TestSerializable {
             newDataModel.toJson().toJsonString().removeAllBlank()
         )
     }
-    
+
+    @TestCase
+    func backquoteJson() {
+        let jsonStr = """
+        {
+            "const":111,
+            "let":222,
+            "var":333
+        }
+        """
+
+        let jsonValue = JsonValue.fromStr(jsonStr)
+        let dataModel = DataModel.fromJson(jsonValue)
+
+        let result = `type`.deserialize(dataModel)
+        let newDataModel = result.serialize()
+
+        @Assert(
+            jsonStr.removeAllBlank(),
+            newDataModel.toJson().toJsonString().removeAllBlank()
+        )
+    }
+
+    @TestCase
+    func nestedBackquoteJson() {
+        let jsonStr = """
+        {
+            "const":111,
+            "let":222,
+            "var":333,
+            "aaa":444
+        }
+        """
+
+        let jsonValue = JsonValue.fromStr(jsonStr)
+        let dataModel = DataModel.fromJson(jsonValue)
+
+        let result = Type.deserialize(dataModel)
+        let newDataModel = result.serialize()
+
+        @Assert(
+            jsonStr.removeAllBlank(),
+            newDataModel.toJson().toJsonString().removeAllBlank()
+        )
+    }
+
 }
