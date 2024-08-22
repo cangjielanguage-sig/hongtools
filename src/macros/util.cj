@@ -133,6 +133,44 @@ func parseMemberVarInPriCtor(primaryCtorDecl: PrimaryCtorDecl) {
     return memberList
 }
 
+func parseParamList(attr: Tokens): Map<String, Expr> {
+    let assignMap = HashMap<String, Expr>()
+
+    while (attr.size != 0) {
+        let expr = parseExpr(attr)
+        let exprTokens = expr.toTokens()
+
+        for (i in 0..exprTokens.size) {
+            attr.remove(0)
+        }
+
+        let assignExpr = expr as AssignExpr
+
+        if (assignExpr.isNone()) {
+            diagReport(DiagReportLevel.ERROR, exprTokens,
+                "The attribute list of a macro cannot contain non assignment expressions",
+                "Expected an assignment expression")
+        }
+
+        if (assignMap.contains(exprTokens[0].value)) {
+            diagReport(DiagReportLevel.ERROR, exprTokens,
+                "The attribute list of a macro cannot have duplicate attributes", "Expected delete this attribute")
+        }
+
+        if (attr.size != 0 && attr[0].kind != COMMA) {
+            diagReport(DiagReportLevel.ERROR, attr[0].toTokens(),
+                "The attribute list of a macro must be separated by commas", "Expected comma")
+        }
+
+        if (attr.size != 0) {
+            attr.remove(0)
+        }
+
+        assignMap.put(exprTokens[0].value, assignExpr.getOrThrow().rightExpr)
+    }
+
+    return assignMap
+}
 
 // ——————————————————————————————————————
 /**
