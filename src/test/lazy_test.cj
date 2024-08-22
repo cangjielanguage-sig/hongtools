@@ -21,15 +21,16 @@ private func produce() {
 
 class MyLazyClass {
 
-    @Lazy[{ => 1}, false] public var a: Int
-    @Lazy[{ => 2}, false] public var b: Int
-    @Lazy[{ => 
+    @Lazy[factory = { => 1}, threadSafe = false] public var a: Int
+    @Lazy[factory = { => 2}, threadSafe = false] public var b: Int
+    @Lazy[factory = { => 
         3
-    }, false] public var c: Int
-    @Lazy[{ => 4}] protected let d: Int
-    @Lazy[{ => 5}] public static let e: Int
-    @Lazy[{ => produce()}] public var f: Int
-    @Lazy[{ => produce()}, false] public var g: Int
+    }, threadSafe = false] public var c: Int
+    @Lazy[factory = { => 4}] protected let d: Int
+    @Lazy[factory = { => 5}] public static let e: Int
+    @Lazy[factory = produce] public var f: Int
+    @Lazy[factory = { => produce()},
+        threadSafe = false] public var g: Int
 
 }
 
@@ -48,7 +49,7 @@ class TestLazy {
     @TestCase
     func lazy_concorruentGet_safe() {
         let c = MyLazyClass()
-        for (i in 0..1000) {
+        for (_ in 0..1000) {
             spawn {
                 @Assert(c.f, 6)
             }

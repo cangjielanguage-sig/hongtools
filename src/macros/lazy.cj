@@ -55,6 +55,21 @@ private func lazy(
 }
 
 public macro Lazy(attr: Tokens, input: Tokens): Tokens {
+    let params = parseParamList(attr)
+    if (!params.contains("factory")) {
+        diagReport(
+            ERROR, attr,
+            "The parameter \"facotory\" cannot be empty",
+            "Use @Lazy[factory = { => 1}] var varName: varType"
+        )
+    }
+    let factory = params["factory"]
+    let isThreadSafe = if (params.contains("threadSafe")) {
+        let expr = params["threadSafe"]
+        expr.toTokens()[0].value == "true"
+    } else {
+        true
+    }
     let decl = parseDecl(input)
     if (let None <- decl as VarDecl) {
         diagReport(
@@ -64,46 +79,5 @@ public macro Lazy(attr: Tokens, input: Tokens): Tokens {
         )
     }
     let varDecl = (decl as VarDecl).getOrThrow()
-    let identifier = varDecl.identifier.value
-    let modifiers = decl.modifiers.toTokens().toString()
-    let declType = varDecl.declType.toTokens().toString()
-    if (attr.size < 1) {
-        diagReport(
-            ERROR, attr,
-            "The first parameter \"factoryFunction\" can not be empty",
-            "Use @Lazy[{ => 1 }] ${modifiers} var ${identifier}: ${declType}"
-        )
-    }
-    let expr = parseExpr(attr)
-    var leftAttr = Token().toTokens()
-    var leftIndex = attr.size
-    for (i in 0..attr.size-1) {
-        if (attr[i].pos == expr.endPos) {
-            leftIndex = i + 1
-            break
-        }
-    }
-    for (i in leftIndex..attr.size) {
-        leftAttr += attr[i]
-    }
-    if (let None <- expr as LambdaExpr) {
-        diagReport(
-            ERROR, input,
-            "The first parameter \"factoryFunction\" must be a LambdaExpr value",
-            "Use @Lazy[{ => 1 }] ${modifiers} var ${identifier}: ${declType}"
-        )
-    }
-    if (leftAttr.size < 2) {
-        return lazy(varDecl, expr.toTokens(), true)
-    }
-    if (leftAttr[1].kind != BOOL_LITERAL) {
-        diagReport(
-            ERROR, input,
-            "The second parameter \"isThreadSafe\" must be a Bool value",
-            "Use @Lazy[${expr.toTokens().toString()}, false] " +
-                "${modifiers} var ${identifier}: ${declType}"
-        )
-    }
-    let isThreadSafe = leftAttr[1].value == "true"
-    lazy(varDecl, expr.toTokens(), isThreadSafe)
+    lazy(varDecl, factory.toTokens(), isThreadSafe)
 }
