@@ -13,6 +13,17 @@ class EqualClassA {
 }
 
 @HTEquals
+class ComplexClass1 {
+    private let a: Int64
+    ComplexClass1(
+        _a: Int64,
+        private let b: Int64
+    ) {
+        this.a = _a
+    }
+}
+
+@HTEquals
 class EqualClassB {
     EqualClassB(
         private let a: EqualClassA,
@@ -27,6 +38,17 @@ class TestEquals {
     func normalEqual() {
         let a = EqualClassA(1, "1", 1.0)
         let b = EqualClassA(1, "1", 1.0)
+
+        @Assert(
+            a == b,
+            true
+        )
+    }
+
+    @TestCase
+    func normalEqual2() {
+        let a = ComplexClass1(1, 2)
+        let b = ComplexClass1(1, 2)
 
         @Assert(
             a == b,

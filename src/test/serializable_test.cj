@@ -42,6 +42,17 @@ class Type {
     ){}
 }
 
+@HTSerializable
+class ComplexClass {
+    private let a: Int64
+    ComplexClass(
+        _a: Int64,
+        private let b: Int64
+    ) {
+        this.a = _a
+    }
+}
+
 extend String {
     public func removeAllBlank(): String {
         let builder = StringBuilder()
@@ -59,6 +70,27 @@ class TestSerializable {
 
     @TestCase
     func normalJson() {
+        let jsonStr = """
+            {
+              "a": 1,
+              "b": 1
+            }
+        """
+
+        let jsonValue = JsonValue.fromStr(jsonStr)
+        let dataModel = DataModel.fromJson(jsonValue)
+
+        let result = ComplexClass.deserialize(dataModel)
+        let newDataModel = result.serialize()
+
+        @Assert(
+            jsonStr.removeAllBlank(),
+            newDataModel.toJson().toJsonString().removeAllBlank()
+        )
+    }
+    
+    @TestCase
+    func normalJson2() {
         let jsonStr = """
             {
               "a": 1,
