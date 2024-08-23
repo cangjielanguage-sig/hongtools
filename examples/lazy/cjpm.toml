@@ -1,0 +1,14 @@
+[dependencies]
+  hongtools = { path = "../.." }
+
+[package]
+  cjc-version = "0.54.3"
+  compile-option = "--debug-macro"
+  description = "nothing here"
+  link-option = ""
+  name = "hongtools_examples_lazy"
+  output-type = "executable"
+  src-dir = ""
+  target-dir = ""
+  version = "0.0.1"
+  package-configuration = {}
