@@ -1,5 +1,5 @@
 <div align="center">
-<img alt="" src="doc/readme_image//hongtools.png" width="20%" /><h1>Hongtools / 红兔</h1>
+<img alt="" src="doc/readme_image/hongtools.png" width="20%" /><h1>Hongtools / 红兔</h1>
 </div>
 
 <p align="center">
