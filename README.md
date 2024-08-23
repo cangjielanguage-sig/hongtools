@@ -203,6 +203,8 @@ main() {
 
 本项目由 [SIGCANGJIE / 仓颉兴趣组](https://gitcode.com/SIGCANGJIE) 实现并维护。技术支持和意见反馈请提Issue。
 
+本项目是仓颉兴趣组 [二星级里程碑项目](https://gitcode.com/SIGCANGJIE/homepage/wiki/CompentencyModel.md)。
+
 本项目基于 MIT License，欢迎给我们提交PR，欢迎参与任何形式的贡献。
 
 本项目committer：[@PermissionDog](https://gitcode.com/PermissionDog)、[@yishengTH](https://gitcode.com/yishengTH)
