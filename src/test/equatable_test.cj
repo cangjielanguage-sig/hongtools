@@ -9,7 +9,7 @@ class EqualClassA {
         private let a: Int64,
         private let b: String,
         private let c: Float64
-    ){}
+    ) {}
 }
 
 @HTEquatable
@@ -29,7 +29,7 @@ class EqualClassB {
         private let a: EqualClassA,
         private let b: String,
         private let c: Float64
-    ){}
+    ) {}
 }
 
 @Test
