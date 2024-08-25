@@ -4,6 +4,7 @@ import std.ast.*
 
 public macro HTEquatable(input: Tokens): Tokens {
     let classDecl = assertModifyClass(input)
+    let classEndPos = classDecl.endPos
 
     let classMember = ClassMember.classifyMembers(classDecl)
 
@@ -58,5 +59,8 @@ public macro HTEquatable(input: Tokens): Tokens {
     // 重新构造类
     classDecl.body.decls = classMember.decls()
 
-    return classDecl.toTokens()
+    deleteTokensBefore(input, classEndPos)
+
+    return classDecl.toTokens() + quote(
+    ) + input
 }

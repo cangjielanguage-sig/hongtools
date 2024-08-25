@@ -5,6 +5,7 @@ import std.collection.*
 
 public macro HTBuilder(input: Tokens): Tokens {
     let classDecl = assertModifyClass(input)
+    let classEndPos = classDecl.endPos
     let classMember = ClassMember.classifyMembers(classDecl)
     let className = classDecl.identifier.value
     let classIdentifier = classDecl.identifier
@@ -69,5 +70,11 @@ public macro HTBuilder(input: Tokens): Tokens {
     builder += quote(})
 
     classDecl.body.decls = classMember.decls()
-    return classDecl.toTokens() + builder
+
+    deleteTokensBefore(input, classEndPos)
+
+    classDecl.toTokens() + quote(
+    ) + builder + quote(
+
+    ) + input
 }

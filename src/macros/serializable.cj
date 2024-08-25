@@ -5,7 +5,7 @@ public import encoding.json.*
 
 public macro HTSerializable(input: Tokens): Tokens {
     let classDecl = assertModifyClass(input)
-
+    let classEndPos = classDecl.endPos
     let classMember = ClassMember.classifyMembers(classDecl)
 
     // 添加接口
@@ -89,5 +89,8 @@ public macro HTSerializable(input: Tokens): Tokens {
     // 重新构造类
     classDecl.body.decls = classMember.decls()
 
-    return classDecl.toTokens()
+    deleteTokensBefore(input, classEndPos)
+
+    classDecl.toTokens() + quote(
+    ) + input
 }

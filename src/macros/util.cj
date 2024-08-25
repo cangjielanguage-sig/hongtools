@@ -221,14 +221,28 @@ class MacroPositionException <: Exception {
  */
 func assertModifyClass(input: Tokens): ClassDecl {
     try{
-        let classDecl: ClassDecl = ClassDecl(input)
-
-        return classDecl
+        (parseDecl(input) as ClassDecl).getOrThrow()
     } catch (e: ASTException) {
         diagReport(DiagReportLevel.ERROR, input,
             "The macro must be with Class",
             "Expected with class")
 
         throw MacroPositionException("Macro without modifier class")
+    }
+}
+
+/**
+ * Delete tokens before (not inclusive of) the end position.
+ * 
+ * @param input input tokens
+ * @param endPos 
+ */
+func deleteTokensBefore(input: Tokens, endPos: Position) {
+    let end = Position(endPos.fileID, endPos.line, endPos.column - 1)
+    while (input.size > 0 && input[0].pos != end) {
+        input.remove(0)
+    }
+    if (input.size > 0) {
+        input.remove(0)
     }
 }

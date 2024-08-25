@@ -4,6 +4,7 @@ import std.ast.*
 
 public macro HTHashable(input: Tokens): Tokens {
     let classDecl = assertModifyClass(input)
+    let classEndPos = classDecl.endPos
 
     let classMember = ClassMember.classifyMembers(classDecl)
 
@@ -43,5 +44,8 @@ public macro HTHashable(input: Tokens): Tokens {
     // 重新构造类
     classDecl.body.decls = classMember.decls()
 
-    return classDecl.toTokens()
+    deleteTokensBefore(input, classEndPos)
+
+    classDecl.toTokens() + quote(
+    ) + input
 }
