@@ -23,7 +23,7 @@ public macro HTBuilder(input: Tokens): Tokens {
     )
 
     builder += (classMember.memberVarInPrimaryCtor |> map { v: FuncParam =>
-        let varIdentifier = Token(IDENTIFIER, "__builder_" + v.identifier.value)
+        let varIdentifier = Token(IDENTIFIER, "__builder_" + removeAllBackquote(v.identifier.value))
         if (let Some(prefixType) <- v.paramType as PrefixType) {
             quote(
                 protected var $(varIdentifier): $(v.paramType) = None
@@ -50,7 +50,7 @@ public macro HTBuilder(input: Tokens): Tokens {
             $(classIdentifier)\(
     )
     builder += (classMember.memberVarInPrimaryCtor |> map { v: FuncParam =>
-        let varIdentifier = Token(IDENTIFIER, "__builder_" + v.identifier.value)
+        let varIdentifier = Token(IDENTIFIER, "__builder_" + removeAllBackquote(v.identifier.value))
         if (let Some(_) <- v.paramType as PrefixType) {
             quote(
                 $(varIdentifier)
