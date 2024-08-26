@@ -246,3 +246,13 @@ func deleteTokensBefore(input: Tokens, endPos: Position) {
         input.remove(0)
     }
 }
+
+func collectTokens(delimiter!: Tokens = quote()): (Iterable<Tokens>) -> Tokens {
+    { iter => 
+        (iter |> reduce { a, b =>
+            a + delimiter + b
+        }).getOrDefault {
+            quote()
+        }
+    }
+}

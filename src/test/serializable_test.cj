@@ -24,6 +24,14 @@ class B {
 }
 
 @HTSerializable
+class SerializableWithOption {
+    SerializableWithOption(
+        let a: String,
+        var b: ?Int
+    ) {}
+}
+
+@HTSerializable
 class `type` {
     `type`(
         public let `const`: Int64,
@@ -179,4 +187,50 @@ class TestSerializable {
         )
     }
 
+    @TestCase
+    func serialize_withSomeOption() {
+        let jsonStr = """
+        {
+            "a": "aaa",
+            "b": 1
+        }
+        """
+
+        let jsonValue = JsonValue.fromStr(jsonStr)
+        let dataModel = DataModel.fromJson(jsonValue)
+        let r = SerializableWithOption.deserialize(dataModel)
+        @Assert(r.a, "aaa")
+        @Assert(r.b, 1)
+    }
+
+    @TestCase
+    func serialize_withNoneOption_notExists() {
+        let jsonStr = """
+        {
+            "a": "aaa"
+        }
+        """
+
+        let jsonValue = JsonValue.fromStr(jsonStr)
+        let dataModel = DataModel.fromJson(jsonValue)
+        let r = SerializableWithOption.deserialize(dataModel)
+        @Assert(r.a, "aaa")
+        @Assert(r.b.isNone())
+    }
+
+    @TestCase
+    func serialize_withNoneOption_exists() {
+        let jsonStr = """
+        {
+            "a": "aaa",
+            "b": null
+        }
+        """
+
+        let jsonValue = JsonValue.fromStr(jsonStr)
+        let dataModel = DataModel.fromJson(jsonValue)
+        let r = SerializableWithOption.deserialize(dataModel)
+        @Assert(r.a, "aaa")
+        @Assert(r.b.isNone())
+    }
 }

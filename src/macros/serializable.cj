@@ -3,6 +3,43 @@ macro package hongtools.macros
 public import serialization.serialization.*
 public import encoding.json.*
 
+private func genSerializeFunc(typeNode: TypeNode, identifier: Token) {
+    let varNameStr = Token(
+        STRING_LITERAL, 
+        removeAllBackquote(identifier.value)
+    )
+    quote(
+        .add(field<$(typeNode)>(
+            $(varNameStr),
+            $(identifier)
+        ))
+    )
+}
+
+private func genDeserializeFunc(typeNode: TypeNode, identifier: Token) {
+    let varNameStr = Token(
+        STRING_LITERAL, 
+        removeAllBackquote(identifier.value)
+    )
+    if (let Some(prefixType) <- typeNode as PrefixType) {
+        quote(
+            try {
+                $(prefixType.baseType).deserialize(dms.get(
+                    $(varNameStr)
+                ))
+            } catch (_) {
+                None
+            }
+        )
+    } else {
+        quote(
+            $(typeNode).deserialize(dms.get(
+                $(varNameStr)
+            ))
+        )
+    }
+}
+
 public macro HTSerializable(input: Tokens): Tokens {
     let classDecl = assertModifyClass(input)
     let classEndPos = classDecl.endPos
@@ -20,27 +57,13 @@ public macro HTSerializable(input: Tokens): Tokens {
         public func serialize(): DataModel {
             DataModelStruct()
     )
-
-    for (i in classMember.memberVar) {
-        quoteOfSerialize += quote(
-            .add(field<$(i.declType)>(
-                $(buildTokenWithQuotation(removeAllBackquote(i.identifier.value))),
-                $(i.identifier)
-            ))
-        )
-    }
-    
-    for (i in classMember.memberVarInPrimaryCtor) {
-        quoteOfSerialize += quote(
-            .add(field<$(i.paramType)>(
-                $(buildTokenWithQuotation(removeAllBackquote(i.identifier.value))),
-                $(i.identifier)
-            ))
-        )
-    }
-
+    quoteOfSerialize += classMember.memberVar |> map { v =>
+        genSerializeFunc(v.declType, v.identifier)
+    } |> collectTokens()
+    quoteOfSerialize += classMember.memberVarInPrimaryCtor |> map { v =>
+        genSerializeFunc(v.paramType, v.identifier)
+    } |> collectTokens()
     quoteOfSerialize += quote(})
-
     classMember.memberFunc.append(FuncDecl(quoteOfSerialize))
 
     // 添加反序列化方法
@@ -54,36 +77,14 @@ public macro HTSerializable(input: Tokens): Tokens {
             }
         $(classDecl.identifier)\(
     )
-    
-    var firstDot = true
-    for (i in classMember.memberVar) {
-        if (firstDot) {
-            firstDot = false
-        } else {
-            quoteOfDeserialize += quote(,)
-        }
-        quoteOfDeserialize += quote(
-            $(i.declType).deserialize(dms.get($(
-                buildTokenWithQuotation(removeAllBackquote(i.identifier.value))
-            )))
-        )
+    let deserializeMemberVar = classMember.memberVar |> map { v =>
+        genDeserializeFunc(v.declType, v.identifier)
     }
-
-    for (i in classMember.memberVarInPrimaryCtor) {
-        if (firstDot) {
-            firstDot = false
-        } else {
-            quoteOfDeserialize += quote(,)
-        }
-        quoteOfDeserialize += quote(
-            $(i.paramType).deserialize(dms.get($(
-                buildTokenWithQuotation(removeAllBackquote(i.identifier.value))
-            )))
-        )
+    let deserializePrimaryCtorVar = classMember.memberVarInPrimaryCtor |> map { v =>
+        genDeserializeFunc(v.paramType, v.identifier)
     }
-
+    quoteOfDeserialize += deserializeMemberVar |> concat(deserializePrimaryCtorVar) |> collectTokens(delimiter: quote(,))
     quoteOfDeserialize += quote(\)})
-    
     classMember.staticMemberFunc.append(FuncDecl(quoteOfDeserialize))
 
     // 重新构造类
