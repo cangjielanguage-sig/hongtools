@@ -13,6 +13,21 @@ class BuilderClassA {
 }
 
 @HTBuilder
+class BuilderClassB {
+    let a: String
+    var b: ?Int
+
+    BuilderClassB(
+        a: String,
+        b: ?Int,
+        let c: Int
+    ) {
+        this.a = a
+        this.b = b
+    }
+}
+
+@HTBuilder
 class BuilderClassEmpty {
 }
 
@@ -24,6 +39,14 @@ class TestBuilder {
         @Assert(t.a, "a")
         @Assert(t.b, 114)
         @Assert(t.c, "c")
+    }
+    
+    @TestCase
+    func builder_regularParams() {
+        let t = BuilderClassB.builder().a("aaa").b(514).c(1919).build()
+        @Assert(t.a, "aaa")
+        @Assert(t.b, 514)
+        @Assert(t.c, 1919)
     }
 
     @TestCase
