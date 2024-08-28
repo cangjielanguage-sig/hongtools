@@ -52,15 +52,24 @@ public macro HTSerializable(input: Tokens): Tokens {
     
     classDecl.superTypes.append(refTypeOfSerializable)
 
+    // 获取忽略信息
+    let ignoreSet = getChildMessages("HTIgnore") |> map { m =>
+        m.getString(IGNORE_KEY)
+    } |> collectHashSet
+
     // 添加序列化方法
     var quoteOfSerialize = quote(
         public func serialize(): DataModel {
             DataModelStruct()
     )
-    quoteOfSerialize += classMember.memberVar |> map { v =>
+    quoteOfSerialize += classMember.memberVar |> filter { v =>
+        !ignoreSet.contains(v.identifier.value)
+    } |> map { v =>
         genSerializeFunc(v.declType, v.identifier)
     } |> collectTokens()
-    quoteOfSerialize += classMember.memberVarInPrimaryCtor |> map { v =>
+    quoteOfSerialize += classMember.memberVarInPrimaryCtor |> filter { v =>
+        !ignoreSet.contains(v.identifier.value)
+    } |> map { v =>
         genSerializeFunc(v.paramType, v.identifier)
     } |> collectTokens()
     quoteOfSerialize += quote(})

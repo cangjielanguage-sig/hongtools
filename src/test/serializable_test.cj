@@ -61,6 +61,21 @@ class ComplexClass {
     }
 }
 
+@HTSerializable
+class SerializableWithIgnore {
+    @HTIgnore public let a: Int
+    public var b: String
+    SerializableWithIgnore(
+        a: Int,
+        b: String,
+        @HTIgnore public var c: ?Int,
+        public let d: ?Int
+    ) {
+        this.a = a
+        this.b = b
+    }
+}
+
 extend String {
     public func removeAllBlank(): String {
         let builder = StringBuilder()
@@ -232,5 +247,20 @@ class TestSerializable {
         let r = SerializableWithOption.deserialize(dataModel)
         @Assert(r.a, "aaa")
         @Assert(r.b.isNone())
+    }
+
+    @TestCase
+    func seralize_withIgnore() {
+        let r = SerializableWithIgnore(1, "b", 3, 4)
+        @Assert(r.a, 1)
+        @Assert(r.b, "b")
+        @Assert(r.c, 3)
+        @Assert(r.d, 4)
+        
+        let dms = (r.serialize() as DataModelStruct).getOrThrow()
+        @AssertThrows[DataModelException](Int.deserialize(dms.get("a")))
+        @Assert(String.deserialize(dms.get("b")), "b")
+        @Assert(Option<Int>.deserialize(dms.get("c")).isNone())
+        @Assert(Int.deserialize(dms.get("d")), 4)
     }
 }
