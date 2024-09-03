@@ -3,10 +3,10 @@ macro package hongtools.macros
 public import serialization.serialization.*
 public import encoding.json.*
 
-private func genSerializeFunc(typeNode: TypeNode, identifier: Token) {
+private func genSerializeFunc(typeNode: TypeNode, identifier: Token, serializeName: String) {
     let varNameStr = Token(
         STRING_LITERAL, 
-        removeAllBackquote(identifier.value)
+        serializeName
     )
     quote(
         .add(field<$(typeNode)>(
@@ -16,10 +16,10 @@ private func genSerializeFunc(typeNode: TypeNode, identifier: Token) {
     )
 }
 
-private func genDeserializeFunc(typeNode: TypeNode, identifier: Token) {
+private func genDeserializeFunc(typeNode: TypeNode, deserializeName: String) {
     let varNameStr = Token(
         STRING_LITERAL, 
-        removeAllBackquote(identifier.value)
+        deserializeName
     )
     if (let Some(prefixType) <- typeNode as PrefixType) {
         quote(
@@ -57,6 +57,12 @@ public macro HTSerializable(input: Tokens): Tokens {
         m.getString(IGNORE_KEY)
     } |> collectHashSet
 
+    // 获取自定义名称对应关系
+    let propertyMap = getChildMessages("HTProperty") |> map { m =>
+        let t = m.getString(PROPERTY_KEY).split("\n")
+        (t[0], t[1])
+    } |> collectHashMap
+
     // 添加序列化方法
     var quoteOfSerialize = quote(
         public func serialize(): DataModel {
@@ -65,12 +71,22 @@ public macro HTSerializable(input: Tokens): Tokens {
     quoteOfSerialize += classMember.memberVar |> filter { v =>
         !ignoreSet.contains(v.identifier.value)
     } |> map { v =>
-        genSerializeFunc(v.declType, v.identifier)
+        let varName = removeAllBackquote(v.identifier.value)
+        genSerializeFunc(
+            v.declType,
+            v.identifier,
+            propertyMap.get(varName) ?? varName
+        )
     } |> collectTokens()
     quoteOfSerialize += classMember.memberVarInPrimaryCtor |> filter { v =>
         !ignoreSet.contains(v.identifier.value)
     } |> map { v =>
-        genSerializeFunc(v.paramType, v.identifier)
+        let varName = removeAllBackquote(v.identifier.value)
+        genSerializeFunc(
+            v.paramType,
+            v.identifier,
+            propertyMap.get(varName) ?? varName
+        )
     } |> collectTokens()
     quoteOfSerialize += quote(})
     classMember.memberFunc.append(FuncDecl(quoteOfSerialize))
@@ -87,10 +103,18 @@ public macro HTSerializable(input: Tokens): Tokens {
         $(classDecl.identifier)\(
     )
     let deserializeMemberVar = classMember.memberVar |> map { v =>
-        genDeserializeFunc(v.declType, v.identifier)
+        let varName = removeAllBackquote(v.identifier.value)
+        genDeserializeFunc(
+            v.declType,
+            propertyMap.get(varName) ?? varName
+        )
     }
     let deserializePrimaryCtorVar = classMember.memberVarInPrimaryCtor |> map { v =>
-        genDeserializeFunc(v.paramType, v.identifier)
+        let varName = removeAllBackquote(v.identifier.value)
+        genDeserializeFunc(
+            v.paramType,
+            propertyMap.get(varName) ?? varName
+        )
     }
     quoteOfDeserialize += deserializeMemberVar |> concat(deserializePrimaryCtorVar) |> collectTokens(delimiter: quote(,))
     quoteOfDeserialize += quote(\)})

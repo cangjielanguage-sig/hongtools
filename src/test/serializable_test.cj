@@ -76,6 +76,17 @@ class SerializableWithIgnore {
     }
 }
 
+@HTSerializable
+class SerializableWithProperty {
+    @HTProperty[b] public let a: Int
+    SerializableWithProperty(
+        a: Int,
+        @HTProperty[a] public var b: Int
+    ) {
+        this.a = a
+    }
+}
+
 extend String {
     public func removeAllBlank(): String {
         let builder = StringBuilder()
@@ -262,5 +273,32 @@ class TestSerializable {
         @Assert(String.deserialize(dms.get("b")), "b")
         @Assert(Option<Int>.deserialize(dms.get("c")).isNone())
         @Assert(Int.deserialize(dms.get("d")), 4)
+    }
+
+    @TestCase
+    func serialize_withProperty() {
+        let r = SerializableWithProperty(1, 2)
+        @Assert(r.a, 1)
+        @Assert(r.b, 2)
+
+        let dms = (r.serialize() as DataModelStruct).getOrThrow()
+        @Assert(Int.deserialize(dms.get("b")), 1)
+        @Assert(Int.deserialize(dms.get("a")), 2)
+    }
+
+    @TestCase
+    func deserialize_withProperty() {
+        let jsonStr = """
+        {
+            "a": 2,
+            "b": 1
+        }
+        """
+
+        let jsonValue = JsonValue.fromStr(jsonStr)
+        let dataModel = DataModel.fromJson(jsonValue)
+        let r = SerializableWithProperty.deserialize(dataModel)
+        @Assert(r.a, 1)
+        @Assert(r.b, 2)
     }
 }
