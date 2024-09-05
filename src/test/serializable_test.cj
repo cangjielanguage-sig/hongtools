@@ -87,6 +87,16 @@ class SerializableWithProperty {
     }
 }
 
+@HTSerializable[strict = false]
+class NonStrictSerializable {
+    NonStrictSerializable(
+        public let hello: Int,
+        public let helloWorld: Int,
+        public var helloHongtools: ?Int,
+        public var helloWorldHongtools: ?Int
+    ) {}
+}
+
 extend String {
     public func removeAllBlank(): String {
         let builder = StringBuilder()
@@ -301,4 +311,56 @@ class TestSerializable {
         @Assert(r.a, 1)
         @Assert(r.b, 2)
     }
+
+    @TestCase
+    func deserialize_nonStrict() {
+        let lowerCamelCase = deserializeJson<NonStrictSerializable>("""
+            {
+                "hello": 1,
+                "helloWorld": 2,
+                "helloHongtools": 3
+            }
+        """)
+        @Assert(lowerCamelCase.hello, 1)
+        @Assert(lowerCamelCase.helloWorld, 2)
+        @Assert(lowerCamelCase.helloHongtools, 3)
+        @Assert(lowerCamelCase.helloWorldHongtools.isNone())
+
+        let pascalCase = deserializeJson<NonStrictSerializable>("""
+            {
+                "Hello": 1,
+                "HelloWorld": 2,
+                "HelloHongtools": 3
+            }
+        """)
+        @Assert(pascalCase.hello, 1)
+        @Assert(pascalCase.helloWorld, 2)
+        @Assert(pascalCase.helloHongtools, 3)
+        @Assert(pascalCase.helloWorldHongtools.isNone())
+
+        let snakeCase = deserializeJson<NonStrictSerializable>("""
+            {
+                "hello": 1,
+                "hello_world": 2,
+                "hello_hongtools": 3
+            }
+        """)
+        @Assert(snakeCase.hello, 1)
+        @Assert(snakeCase.helloWorld, 2)
+        @Assert(snakeCase.helloHongtools, 3)
+        @Assert(snakeCase.helloWorldHongtools.isNone())
+
+        @AssertThrows({
+            deserializeJson<NonStrictSerializable>("""
+                {
+                    "hello": 1,
+                    "helloworld": 2
+                }
+            """)
+        })
+    }
+}
+
+private func deserializeJson<T>(json: String): T where T <: Serializable<T> {
+    json |> JsonValue.fromStr |> DataModel.fromJson |> T.deserialize
 }

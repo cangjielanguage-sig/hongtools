@@ -1,4 +1,4 @@
-macro package hongtools.macros
+package hongtools.macros.util
 
 import std.collection.*
 import std.ast.*
@@ -6,7 +6,7 @@ import std.ast.*
 /**
  * class的描述类
  */
-class ClassMember {
+public class ClassMember {
     // 主构造函数
     public let primaryCtor = ArrayList<PrimaryCtorDecl>()
 
@@ -83,7 +83,7 @@ class ClassMember {
 /**
  * 分类小工具
  */
-func isStaticVarDecl(varDecl: VarDecl): Bool {
+public func isStaticVarDecl(varDecl: VarDecl): Bool {
     for (i in varDecl.modifiers) {
         if (i.keyword.kind == STATIC) {
             return true
@@ -92,7 +92,7 @@ func isStaticVarDecl(varDecl: VarDecl): Bool {
     return false
 }
 
-func isStaticFuncDecl(funcDecl: FuncDecl): Bool {
+public func isStaticFuncDecl(funcDecl: FuncDecl): Bool {
     for (i in funcDecl.modifiers) {
         if (i.keyword.kind == STATIC) {
             return true
@@ -101,7 +101,7 @@ func isStaticFuncDecl(funcDecl: FuncDecl): Bool {
     return false
 }
 
-func isMemberVarInPriCtor(funcParam: FuncParam): Bool {
+public func isMemberVarInPriCtor(funcParam: FuncParam): Bool {
     !funcParam.keyword.value.isEmpty()
 }
 
@@ -111,11 +111,11 @@ func isMemberVarInPriCtor(funcParam: FuncParam): Bool {
  * 构建小工具
  */
 
-func buildTokenWithQuotation(value: String) {
+public func buildTokenWithQuotation(value: String) {
     Token(STRING_LITERAL, value)
 }
 
-func removeAllBackquote(value: String) {
+public func removeAllBackquote(value: String) {
     let builder = StringBuilder()
     
     for (i in value) {
@@ -131,7 +131,7 @@ func removeAllBackquote(value: String) {
 /**
  * 解析小工具
  */
-func parseMemberVarInPriCtor(primaryCtorDecl: PrimaryCtorDecl) {
+public func parseMemberVarInPriCtor(primaryCtorDecl: PrimaryCtorDecl) {
     let memberList = ArrayList<FuncParam>()
     for (i in primaryCtorDecl.funcParams) {
         if (isMemberVarInPriCtor(i)) {
@@ -150,7 +150,7 @@ func parseMemberVarInPriCtor(primaryCtorDecl: PrimaryCtorDecl) {
  * @param attr Tokens of the macro's attributes
  * @return A map with keys as parameter names and values as corresponding Expr
 */
-func parseParamList(attr: Tokens): Map<String, Expr> {
+public func parseParamList(attr: Tokens): Map<String, Expr> {
     let assignMap = HashMap<String, Expr>()
 
     while (attr.size != 0) {
@@ -185,7 +185,7 @@ func parseParamList(attr: Tokens): Map<String, Expr> {
         }
 
         if (attr.size != 0 && attr[0].kind != COMMA) {
-            diagReport(DiagReportLevel.ERROR, attr[0].toTokens(),
+           diagReport(DiagReportLevel.ERROR, attr[0].toTokens(),
                 "The attribute list of a macro must be separated by commas", "Expected comma")
         }
 
@@ -208,7 +208,7 @@ func parseParamList(attr: Tokens): Map<String, Expr> {
 /**
  * 自定义异常类
  */
-class MacroPositionException <: Exception {
+public class MacroPositionException <: Exception {
     init(message: String) {
         super(message)
     }
@@ -219,7 +219,7 @@ class MacroPositionException <: Exception {
 /**
  * 断言宏类型并解析
  */
-func assertModifyClass(input: Tokens): ClassDecl {
+public func assertModifyClass(input: Tokens): ClassDecl {
     try{
         (parseDecl(input) as ClassDecl).getOrThrow()
     } catch (e: ASTException) {
@@ -237,7 +237,7 @@ func assertModifyClass(input: Tokens): ClassDecl {
  * @param input input tokens
  * @param endPos 
  */
-func deleteTokensBefore(input: Tokens, endPos: Position) {
+public func deleteTokensBefore(input: Tokens, endPos: Position) {
     let end = Position(endPos.fileID, endPos.line, endPos.column - 1)
     while (input.size > 0 && input[0].pos != end) {
         input.remove(0)
@@ -247,7 +247,7 @@ func deleteTokensBefore(input: Tokens, endPos: Position) {
     }
 }
 
-func collectTokens(delimiter!: Tokens = quote()): (Iterable<Tokens>) -> Tokens {
+public func collectTokens(delimiter!: Tokens = quote()): (Iterable<Tokens>) -> Tokens {
     { iter => 
         (iter |> reduce { a, b =>
             a + delimiter + b
@@ -255,4 +255,60 @@ func collectTokens(delimiter!: Tokens = quote()): (Iterable<Tokens>) -> Tokens {
             quote()
         }
     }
+}
+
+public func splitIdentifierName(name: String): Iterable<String> {
+    let result = ArrayList<String>()
+    let currentWord = StringBuilder()
+    let nameRunes = name.toRuneArray()
+    for (i in 0..nameRunes.size) {
+        let char = name[i]
+        if ((char.isAsciiUpperCase() && char != name[0]) || char == b'_') {
+            result.append(currentWord.toString())
+            currentWord.reset()
+
+            if (char == b'_') {
+                continue
+            }
+        }
+
+        currentWord.appendFromUtf8(char.toAsciiLowerCase())
+    }
+    
+    if (currentWord.size != 0) {
+        result.append(currentWord.toString())
+    }
+
+    result
+}
+
+public func collectLowerCamelCase(name: Iterable<String>): String {
+    name |> enumerate |> map { args: (Int64, String) => 
+        let (i, v) = args
+        if (i == 0) {
+            v
+        } else if (v.size < 1) {
+            ""
+        } else {
+            String.fromUtf8(
+                [v[0].toAsciiUpperCase()] |> concat(v |> skip(1)) |> collectArray
+            )
+        }
+    } |> collectString<String>()
+}
+
+public func collectPascalCamelCase(name: Iterable<String>): String {
+    name |> map { v => 
+        if (v.size < 1) {
+            ""
+        } else {
+            String.fromUtf8(
+                [v[0].toAsciiUpperCase()] |> concat(v |> skip(1)) |> collectArray
+            )
+        }
+    } |> collectString<String>()
+}
+
+public func collectSnakeCase(name: Iterable<String>): String {
+    name |> collectString<String>(delimiter: "_")
 }

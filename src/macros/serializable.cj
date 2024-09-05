@@ -3,7 +3,11 @@ macro package hongtools.macros
 public import serialization.serialization.*
 public import encoding.json.*
 
-private func genSerializeFunc(typeNode: TypeNode, identifier: Token, serializeName: String) {
+private func genSerializeFunc(
+    typeNode: TypeNode,
+    identifier: Token,
+    serializeName: String
+) {
     let varNameStr = Token(
         STRING_LITERAL, 
         serializeName
@@ -16,31 +20,74 @@ private func genSerializeFunc(typeNode: TypeNode, identifier: Token, serializeNa
     )
 }
 
-private func genDeserializeFunc(typeNode: TypeNode, deserializeName: String) {
-    let varNameStr = Token(
-        STRING_LITERAL, 
-        deserializeName
-    )
-    if (let Some(prefixType) <- typeNode as PrefixType) {
-        quote(
-            try {
-                $(prefixType.baseType).deserialize(dms.get(
-                    $(varNameStr)
-                ))
-            } catch (_) {
-                None
-            }
-        )
+private func genDeserializeFunc(
+    typeNode: TypeNode,
+    deserializeName: String,
+    strict: Bool
+) {
+    let varName = splitIdentifierName(deserializeName)
+    let typeUnboxed = if (let Some(prefixType) <- typeNode as PrefixType) {
+        prefixType.baseType
     } else {
-        quote(
-            $(typeNode).deserialize(dms.get(
-                $(varNameStr)
-            ))
+        typeNode
+    }
+
+    if (strict) {
+        let name = Token(
+            STRING_LITERAL,
+            deserializeName
         )
+        if (let Some(_) <- typeNode as PrefixType) {
+            quote(
+                match(dms.get($(name))) {
+                    case _: DataModelNull => None
+                    case v => $(typeUnboxed).deserialize(v)
+                }
+            )
+        } else {
+            let msg = Token(STRING_LITERAL, "field ${deserializeName} is empty")
+            quote(
+                match(dms.get($(name))) {
+                    case _: DataModelNull => throw Exception($(msg))
+                    case v => $(typeUnboxed).deserialize(v)
+                }
+            )
+        }
+    } else {
+        var result = quote({ =>
+        )
+        result += [
+            collectLowerCamelCase,
+            collectPascalCamelCase,
+            collectSnakeCase
+        ] |> map { f =>
+            Token(
+                STRING_LITERAL,
+                varName |> f
+            )
+        } |> map { name =>
+            quote(
+                match (dms.get($(name))) {
+                    case _: DataModelNull => ()
+                    case v => return $(typeUnboxed).deserialize(v)
+                }
+            )
+        } |> collectTokens(delimiter: quote(
+        ))
+
+        result += if (let Some(_) <- typeNode as PrefixType) {
+            quote(None<$(typeUnboxed)>)
+        } else {
+            let msg = Token(STRING_LITERAL, "field ${deserializeName} is empty")
+            quote(throw Exception($(msg)))
+        }
+        
+        result += quote(}())
+        result
     }
 }
 
-public macro HTSerializable(input: Tokens): Tokens {
+private func htSerializable(input: Tokens, strict!: Bool): Tokens {
     let classDecl = assertModifyClass(input)
     let classEndPos = classDecl.endPos
     let classMember = ClassMember.classifyMembers(classDecl)
@@ -106,14 +153,16 @@ public macro HTSerializable(input: Tokens): Tokens {
         let varName = removeAllBackquote(v.identifier.value)
         genDeserializeFunc(
             v.declType,
-            propertyMap.get(varName) ?? varName
+            propertyMap.get(varName) ?? varName,
+            strict
         )
     }
     let deserializePrimaryCtorVar = classMember.memberVarInPrimaryCtor |> map { v =>
         let varName = removeAllBackquote(v.identifier.value)
         genDeserializeFunc(
             v.paramType,
-            propertyMap.get(varName) ?? varName
+            propertyMap.get(varName) ?? varName,
+            strict
         )
     }
     quoteOfDeserialize += deserializeMemberVar |> concat(deserializePrimaryCtorVar) |> collectTokens(delimiter: quote(,))
@@ -127,4 +176,22 @@ public macro HTSerializable(input: Tokens): Tokens {
 
     classDecl.toTokens() + quote(
     ) + input
+
+}
+
+public macro HTSerializable(input: Tokens): Tokens {
+    htSerializable(input, strict: true)
+}
+
+public macro HTSerializable(attr: Tokens, input: Tokens): Tokens {
+    let params = parseParamList(attr)
+    let strict = if (let Some(s) <- params.get("strict")) {
+        s.toTokens()[0].value == "true"
+    } else {
+        true
+    }
+    htSerializable(
+        input,
+        strict: strict
+    )
 }
