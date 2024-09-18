@@ -97,6 +97,13 @@ class NonStrictSerializable {
     ) {}
 }
 
+@HTSerializable
+class SerializableWithDataModel {
+    SerializableWithDataModel(
+        public let dataModel: DataModel
+    ) {}
+}
+
 extend String {
     public func removeAllBlank(): String {
         let builder = StringBuilder()
@@ -358,6 +365,25 @@ class TestSerializable {
                 }
             """)
         })
+    }
+
+    @TestCase
+    func serialize_withDataModel() {
+        let r = SerializableWithDataModel("test".serialize())
+        let dms = (r.serialize() as DataModelStruct).getOrThrow()
+        @Assert(String.deserialize(dms.get("dataModel")), "test")
+    }
+
+    @TestCase
+    func deserialize_withDataModel() {
+        let jsonStr = """
+        {
+            "dataModel": 114
+        }
+        """
+
+        let r = deserializeJson<SerializableWithDataModel>(jsonStr)
+        @Assert(Int.deserialize(r.dataModel), 114)
     }
 }
 

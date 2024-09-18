@@ -3,6 +3,16 @@ macro package hongtools.macros
 public import serialization.serialization.*
 public import encoding.json.*
 
+private func isDataModel(typeNode: TypeNode): Bool {
+    match (typeNode) {
+        case t: RefType => match (t.identifier.value) {
+            case "DataModel" | "DataModelBool" | "DataModelFloat" | "DataModelNull" | "DataModelSeq" | "DataModelString" | "DataModelStruct" => true
+            case _ => false
+        }
+        case _ => false
+    }
+}
+
 private func genSerializeFunc(
     typeNode: TypeNode,
     identifier: Token,
@@ -12,12 +22,23 @@ private func genSerializeFunc(
         STRING_LITERAL, 
         serializeName
     )
-    quote(
-        .add(field<$(typeNode)>(
-            $(varNameStr),
-            $(identifier)
-        ))
-    )
+    let typeUnboxed = if (let Some(prefixType) <- typeNode as PrefixType) {
+        prefixType.baseType
+    } else {
+        typeNode
+    }
+    if (typeUnboxed |> isDataModel) {
+        quote(
+            .add(Field($(varNameStr), $(identifier)))
+        )
+    } else {
+        quote(
+            .add(field<$(typeNode)>(
+                $(varNameStr),
+                $(identifier)
+            ))
+        )
+    }
 }
 
 private func genDeserializeFunc(
@@ -32,11 +53,20 @@ private func genDeserializeFunc(
         typeNode
     }
 
+    let isDataModel = typeUnboxed |> isDataModel
+
     if (strict) {
         let name = Token(
             STRING_LITERAL,
             deserializeName
         )
+        if (isDataModel) {
+            // let str = (typeUnboxed as RefType).getOrThrow().identifier.value
+            // let debug = Token(STRING_LITERAL, str + "?")
+            return quote(
+                dms.get($(name))
+            )
+        }
         if (let Some(_) <- typeNode as PrefixType) {
             quote(
                 match(dms.get($(name))) {
@@ -66,20 +96,33 @@ private func genDeserializeFunc(
                 varName |> f
             )
         } |> map { name =>
-            quote(
-                match (dms.get($(name))) {
-                    case _: DataModelNull => ()
-                    case v => return $(typeUnboxed).deserialize(v)
-                }
-            )
+            if (isDataModel) {
+                quote(
+                    match (dms.get($(name))) {
+                        case _: DataModelNull => ()
+                        case v => return v
+                    }
+                )
+            } else {
+                quote(
+                    match (dms.get($(name))) {
+                        case _: DataModelNull => ()
+                        case v => return $(typeUnboxed).deserialize(v)
+                    }
+                )
+            }
         } |> collectTokens(delimiter: quote(
         ))
 
-        result += if (let Some(_) <- typeNode as PrefixType) {
-            quote(None<$(typeUnboxed)>)
+        result += if (isDataModel) {
+            quote(DataModelNull)
         } else {
-            let msg = Token(STRING_LITERAL, "field ${deserializeName} is empty")
-            quote(throw Exception($(msg)))
+            if (let Some(_) <- typeNode as PrefixType) {
+                quote(None<$(typeUnboxed)>)
+            } else {
+                let msg = Token(STRING_LITERAL, "field ${deserializeName} is empty")
+                quote(throw Exception($(msg)))
+            }
         }
         
         result += quote(}())
