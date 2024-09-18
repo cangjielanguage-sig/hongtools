@@ -61,8 +61,6 @@ private func genDeserializeFunc(
             deserializeName
         )
         if (isDataModel) {
-            // let str = (typeUnboxed as RefType).getOrThrow().identifier.value
-            // let debug = Token(STRING_LITERAL, str + "?")
             return quote(
                 dms.get($(name))
             )
