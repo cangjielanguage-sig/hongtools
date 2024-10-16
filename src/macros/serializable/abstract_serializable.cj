@@ -17,7 +17,7 @@ public abstract class AbstractSerializable <: Derivable {
             extend $(className) <: Serializable<$(className)> {
         ) +
         generateSerializeFunc(filteredMembers) +
-        generateDeserializeFunc(filteredMembers, classInfo.className) +
+        generateDeserializeFunc(classInfo.ctorMembers, classInfo.className) +
         quote(}) +
         generateSuppress(classInfo.className)
     }
