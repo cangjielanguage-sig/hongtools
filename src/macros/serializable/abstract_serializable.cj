@@ -10,15 +10,16 @@ public abstract class AbstractSerializable <: Derivable {
     public override func generate(classInfo: ClassInfo): Tokens {
         let className = classInfo.className.token
         let filteredMembers = classInfo.ctorMembers |> filter { member =>
-            return ignoreSet.contains(member.identifier.rawValue)
-        }
+            return !ignoreSet.contains(member.identifier.rawValue)
+        } |> collectArrayList
 
         return quote(
             extend $(className) <: Serializable<$(className)> {
         ) +
-        generateSerializeFunc(classInfo.ctorMembers) +
-        generateDeserializeFunc(classInfo.ctorMembers, classInfo.className) +
-        quote(})
+        generateSerializeFunc(filteredMembers) +
+        generateDeserializeFunc(filteredMembers, classInfo.className) +
+        quote(}) +
+        generateSuppress(classInfo.className)
     }
 
     public func generateSerializeFunc(
@@ -85,4 +86,14 @@ public abstract class AbstractSerializable <: Derivable {
         serializeName: String
     ): Tokens
 
+    private func generateSuppress(className: Identifier): Tokens {
+        return quote(
+            let _ = { =>
+                try {
+                    $(className.token).deserialize(DataModelStruct())
+                } catch (_: Exception) {}
+                return ()
+            }()
+        )
+    }
 }

@@ -25,7 +25,5 @@ public class ClassCtorMember {
                 unboxedTypeNode = typeNode
                 v
         }
-        typeNode.dump()
-        this.typeNode.dump()
     }
 }
