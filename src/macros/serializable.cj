@@ -1,7 +1,6 @@
 macro package hongtools.macros
 
-public import serialization.serialization.*
-public import encoding.json.*
+public import hongtools.json.*
 
 import hongtools.macros.serializable.*
 
