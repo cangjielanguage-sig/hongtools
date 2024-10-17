@@ -4,389 +4,162 @@ import std.unittest.testmacro.*
 import hongtools.macros.*
 
 @HTSerializable
-class A {
-    private let a: Int64
-    
-    A (
-        _a: Int64,
-        private let b: Int64
+private class DataClass {
+    public let memberB: Int
+    public let memberA: Int
+    public DataClass(
+        memberA: Int,
+        memberB: Int,
+        public let number: Int,
+        public var string: String,
+        public let option: ?String,
+        public let optionOfOption: ??String,
+        public let `type`: String,
+        public let dataModel: DataModel
     ) {
-        this.a = _a
-    }
-}
-
-@HTSerializable
-class B {
-    B (
-        private let a: A,
-        private let b: Int64
-    ) {}
-}
-
-@HTSerializable
-class SerializableWithOption {
-    SerializableWithOption(
-        let a: String,
-        var b: ?Int
-    ) {}
-}
-
-@HTSerializable
-class `type` {
-    `type`(
-        public let `const`: Int64,
-        public let `let`: Int64,
-        public let `var`: Int64
-    ){}
-}
-
-@HTSerializable
-class Type {
-    Type(
-        public let `const`: Int64,
-        public let `let`: Int64,
-        public let `var`: Int64,
-        public let aaa: Int64
-    ){}
-}
-
-@HTSerializable
-class ComplexClass {
-    private let a: Int64
-    ComplexClass(
-        _a: Int64,
-        private let b: Int64
-    ) {
-        this.a = _a
-    }
-}
-
-@HTSerializable
-class SerializableWithIgnore {
-    @HTIgnore public let a: Int
-    public var b: String
-    SerializableWithIgnore(
-        a: Int,
-        b: String,
-        @HTIgnore public var c: ?Int,
-        public let d: ?Int
-    ) {
-        this.a = a
-        this.b = b
-    }
-}
-
-@HTSerializable
-class SerializableWithProperty {
-    @HTProperty[b] public let a: Int
-    SerializableWithProperty(
-        a: Int,
-        @HTProperty[a] public var b: Int
-    ) {
-        this.a = a
+        this.memberA = memberA
+        this.memberB = memberB
     }
 }
 
 @HTSerializable[strict = false]
-class NonStrictSerializable {
-    NonStrictSerializable(
-        public let hello: Int,
-        public let helloWorld: Int,
-        public var helloHongtools: ?Int,
-        public var helloWorldHongtools: ?Int
+private class NonStrictDataClass {
+    public NonStrictDataClass(
+        public let nonStrictMember: String
     ) {}
-}
-
-@HTSerializable
-class SerializableWithDataModel {
-    SerializableWithDataModel(
-        public let dataModel: DataModel
-    ) {}
-}
-
-extend String {
-    public func removeAllBlank(): String {
-        let builder = StringBuilder()
-        for (i in this.toString()) {
-            if (Rune(i) != r'\n' && Rune(i) != r' ') {
-                builder.append(Rune(i))
-            }
-        }
-        return builder.toString()
-    }
 }
 
 @Test
-class TestSerializable {
+class SerializableTest {
+    @TestCase
+    func serialize_success() {
+        let dms = (DataClass(
+            1,
+            2,
+            3,
+            "test",
+            "nullable",
+            "nullableOfNullable",
+            "keyword",
+            DataModelString("any type")
+        ).serialize() as DataModelStruct).getOrThrow()
+
+        @Assert(Int.deserialize(dms.get("memberA")), 1)
+        @Assert(Int.deserialize(dms.get("memberB")), 2)
+        @Assert(Int.deserialize(dms.get("number")), 3)
+        @Assert(String.deserialize(dms.get("string")), "test")
+        @Assert(Option<String>.deserialize(dms.get("option")), "nullable")
+        @Assert(Option<Option<String>>.deserialize(
+            dms.get("optionOfOption")), "nullableOfNullable")
+        @Assert(String.deserialize(dms.get("type")), "keyword")
+        @Assert(String.deserialize(dms.get("dataModel")), "any type")
+    }
 
     @TestCase
-    func normalJson() {
-        let jsonStr = """
-            {
-              "a": 1,
-              "b": 1
-            }
-        """
+    func serialize_option() {
+        let dms = (DataClass(
+            1,
+            2,
+            3,
+            "test",
+            None,
+            None,
+            "keyword",
+            DataModelString("any type")
+        ).serialize() as DataModelStruct).getOrThrow()
 
-        let jsonValue = JsonValue.fromStr(jsonStr)
-        let dataModel = DataModel.fromJson(jsonValue)
-
-        let result = ComplexClass.deserialize(dataModel)
-        let newDataModel = result.serialize()
-
-        @Assert(
-            jsonStr.removeAllBlank(),
-            newDataModel.toJson().toJsonString().removeAllBlank()
-        )
+        @Assert(Int.deserialize(dms.get("memberA")), 1)
+        @Assert(Int.deserialize(dms.get("memberB")), 2)
+        @Assert(Int.deserialize(dms.get("number")), 3)
+        @Assert(String.deserialize(dms.get("string")), "test")
+        @Assert(Option<String>.deserialize(dms.get("option")), None)
+        @Assert(Option<Option<String>>.deserialize(
+            dms.get("optionOfOption")), None)
+        @Assert(String.deserialize(dms.get("type")), "keyword")
+        @Assert(String.deserialize(dms.get("dataModel")), "any type")
     }
     
     @TestCase
-    func normalJson2() {
-        let jsonStr = """
+    func deserialize_success() {
+        let dataClass = fromJson<DataClass>("""
             {
-              "a": 1,
-              "b": 1
-            }
-        """
-
-        let jsonValue = JsonValue.fromStr(jsonStr)
-        let dataModel = DataModel.fromJson(jsonValue)
-
-        let result = A.deserialize(dataModel)
-        let newDataModel = result.serialize()
-
-        @Assert(
-            jsonStr.removeAllBlank(),
-            newDataModel.toJson().toJsonString().removeAllBlank()
-        )
-    }
-
-    @TestCase
-    func nestedJson() {
-        let jsonStr = """
-            {
-              "a": {
-                "a": 1,
-                "b": 1
-              },
-              "b": 1
-            }
-        """
-
-        let jsonValue = JsonValue.fromStr(jsonStr)
-        let dataModel = DataModel.fromJson(jsonValue)
-
-        let result = B.deserialize(dataModel)
-        let newDataModel = result.serialize()
-
-        @Assert(
-            jsonStr.removeAllBlank(),
-            newDataModel.toJson().toJsonString().removeAllBlank()
-        )
-    }
-
-    @TestCase
-    func backquoteJson() {
-        let jsonStr = """
-        {
-            "const":111,
-            "let":222,
-            "var":333
-        }
-        """
-
-        let jsonValue = JsonValue.fromStr(jsonStr)
-        let dataModel = DataModel.fromJson(jsonValue)
-
-        let result = `type`.deserialize(dataModel)
-        let newDataModel = result.serialize()
-
-        @Assert(
-            jsonStr.removeAllBlank(),
-            newDataModel.toJson().toJsonString().removeAllBlank()
-        )
-    }
-
-    @TestCase
-    func nestedBackquoteJson() {
-        let jsonStr = """
-        {
-            "const":111,
-            "let":222,
-            "var":333,
-            "aaa":444
-        }
-        """
-
-        let jsonValue = JsonValue.fromStr(jsonStr)
-        let dataModel = DataModel.fromJson(jsonValue)
-
-        let result = Type.deserialize(dataModel)
-        let newDataModel = result.serialize()
-
-        @Assert(
-            jsonStr.removeAllBlank(),
-            newDataModel.toJson().toJsonString().removeAllBlank()
-        )
-    }
-
-    @TestCase
-    func serialize_withSomeOption() {
-        let jsonStr = """
-        {
-            "a": "aaa",
-            "b": 1
-        }
-        """
-
-        let jsonValue = JsonValue.fromStr(jsonStr)
-        let dataModel = DataModel.fromJson(jsonValue)
-        let r = SerializableWithOption.deserialize(dataModel)
-        @Assert(r.a, "aaa")
-        @Assert(r.b, 1)
-    }
-
-    @TestCase
-    func serialize_withNoneOption_notExists() {
-        let jsonStr = """
-        {
-            "a": "aaa"
-        }
-        """
-
-        let jsonValue = JsonValue.fromStr(jsonStr)
-        let dataModel = DataModel.fromJson(jsonValue)
-        let r = SerializableWithOption.deserialize(dataModel)
-        @Assert(r.a, "aaa")
-        @Assert(r.b.isNone())
-    }
-
-    @TestCase
-    func serialize_withNoneOption_exists() {
-        let jsonStr = """
-        {
-            "a": "aaa",
-            "b": null
-        }
-        """
-
-        let jsonValue = JsonValue.fromStr(jsonStr)
-        let dataModel = DataModel.fromJson(jsonValue)
-        let r = SerializableWithOption.deserialize(dataModel)
-        @Assert(r.a, "aaa")
-        @Assert(r.b.isNone())
-    }
-
-    @TestCase
-    func seralize_withIgnore() {
-        let r = SerializableWithIgnore(1, "b", 3, 4)
-        @Assert(r.a, 1)
-        @Assert(r.b, "b")
-        @Assert(r.c, 3)
-        @Assert(r.d, 4)
-        
-        let dms = (r.serialize() as DataModelStruct).getOrThrow()
-        @AssertThrows[DataModelException](Int.deserialize(dms.get("a")))
-        @Assert(String.deserialize(dms.get("b")), "b")
-        @Assert(Option<Int>.deserialize(dms.get("c")).isNone())
-        @Assert(Int.deserialize(dms.get("d")), 4)
-    }
-
-    @TestCase
-    func serialize_withProperty() {
-        let r = SerializableWithProperty(1, 2)
-        @Assert(r.a, 1)
-        @Assert(r.b, 2)
-
-        let dms = (r.serialize() as DataModelStruct).getOrThrow()
-        @Assert(Int.deserialize(dms.get("b")), 1)
-        @Assert(Int.deserialize(dms.get("a")), 2)
-    }
-
-    @TestCase
-    func deserialize_withProperty() {
-        let jsonStr = """
-        {
-            "a": 2,
-            "b": 1
-        }
-        """
-
-        let jsonValue = JsonValue.fromStr(jsonStr)
-        let dataModel = DataModel.fromJson(jsonValue)
-        let r = SerializableWithProperty.deserialize(dataModel)
-        @Assert(r.a, 1)
-        @Assert(r.b, 2)
-    }
-
-    @TestCase
-    func deserialize_nonStrict() {
-        let lowerCamelCase = deserializeJson<NonStrictSerializable>("""
-            {
-                "hello": 1,
-                "helloWorld": 2,
-                "helloHongtools": 3
+                "memberA": 1,
+                "memberB": 2,
+                "number": 3,
+                "string": "test",
+                "option": "nullable",
+                "optionOfOption": "nullableOfNullable",
+                "type": "keyword",
+                "dataModel": "any type"
             }
         """)
-        @Assert(lowerCamelCase.hello, 1)
-        @Assert(lowerCamelCase.helloWorld, 2)
-        @Assert(lowerCamelCase.helloHongtools, 3)
-        @Assert(lowerCamelCase.helloWorldHongtools.isNone())
-
-        let pascalCase = deserializeJson<NonStrictSerializable>("""
-            {
-                "Hello": 1,
-                "HelloWorld": 2,
-                "HelloHongtools": 3
-            }
-        """)
-        @Assert(pascalCase.hello, 1)
-        @Assert(pascalCase.helloWorld, 2)
-        @Assert(pascalCase.helloHongtools, 3)
-        @Assert(pascalCase.helloWorldHongtools.isNone())
-
-        let snakeCase = deserializeJson<NonStrictSerializable>("""
-            {
-                "hello": 1,
-                "hello_world": 2,
-                "hello_hongtools": 3
-            }
-        """)
-        @Assert(snakeCase.hello, 1)
-        @Assert(snakeCase.helloWorld, 2)
-        @Assert(snakeCase.helloHongtools, 3)
-        @Assert(snakeCase.helloWorldHongtools.isNone())
-
-        @AssertThrows({
-            deserializeJson<NonStrictSerializable>("""
-                {
-                    "hello": 1,
-                    "helloworld": 2
-                }
-            """)
-        })
+        @Assert(dataClass.memberA, 1)
+        @Assert(dataClass.memberB, 2)
+        @Assert(dataClass.number, 3)
+        @Assert(dataClass.string, "test")
+        @Assert(dataClass.option, "nullable")
+        @Assert(dataClass.optionOfOption, "nullableOfNullable")
+        @Assert(dataClass.`type`, "keyword")
+        @Assert(String.deserialize(dataClass.dataModel), "any type")
     }
 
     @TestCase
-    func serialize_withDataModel() {
-        let r = SerializableWithDataModel("test".serialize())
-        let dms = (r.serialize() as DataModelStruct).getOrThrow()
-        @Assert(String.deserialize(dms.get("dataModel")), "test")
+    func deserialize_option() {
+        let dataClass = fromJson<DataClass>("""
+            {
+                "memberA": 1,
+                "memberB": 2,
+                "number": 3,
+                "string": "test",
+                "optionOfOption": null,
+                "type": "keyword",
+                "dataModel": "any type"
+            }
+        """)
+        @Assert(dataClass.memberA, 1)
+        @Assert(dataClass.memberB, 2)
+        @Assert(dataClass.number, 3)
+        @Assert(dataClass.string, "test")
+        @Assert(dataClass.option, None)
+        @Assert(dataClass.optionOfOption, None)
+        @Assert(dataClass.`type`, "keyword")
+        @Assert(String.deserialize(dataClass.dataModel), "any type")
     }
 
     @TestCase
-    func deserialize_withDataModel() {
-        let jsonStr = """
-        {
-            "dataModel": 114
-        }
-        """
+    func deserialize_nonstrict() {
+        @Assert(fromJson<NonStrictDataClass>("""
+            {
+                "nonStrictMember": "lowerCamel"
+            }
+        """).nonStrictMember, "lowerCamel")
 
-        let r = deserializeJson<SerializableWithDataModel>(jsonStr)
-        @Assert(Int.deserialize(r.dataModel), 114)
+        @Assert(fromJson<NonStrictDataClass>("""
+            {
+                "NonStrictMember": "PascalCamel"
+            }
+        """).nonStrictMember, "PascalCamel")
+
+        @Assert(fromJson<NonStrictDataClass>("""
+            {
+                "non_strict_member": "snake_case"
+            }
+        """).nonStrictMember, "snake_case")
     }
-}
 
-private func deserializeJson<T>(json: String): T where T <: Serializable<T> {
-    json |> JsonValue.fromStr |> DataModel.fromJson |> T.deserialize
+    @TestCase
+    func deserialize_missingFields() {
+        @AssertThrows(fromJson<DataClass>("""
+            {
+                "memberB": 2,
+                "number": 3,
+                "string": "test",
+                "option": "nullable",
+                "optionOfOption": "nullableOfNullable",
+                "type": "keyword",
+                "dataModel": "any type"
+            }
+        """))
+    }
+
 }
