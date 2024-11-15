@@ -11,7 +11,7 @@ private func genBuilderClassParam(
     identifier: Token
 ): Tokens {
     let varIdentifier = genBuilderClassVarIdentifier(identifier)
-    if (let Some(prefixType) <- typeNode as PrefixType) {
+    if (let prefixType: PrefixType <- typeNode) {
         quote(
             protected var $(varIdentifier): $(typeNode) = None
             public func $(identifier)($(identifier): $(prefixType.baseType)) {
@@ -35,7 +35,7 @@ private func genBuilderClassBuildParam(
     identifier: Token
 ): Tokens {
     let varIdentifier = genBuilderClassVarIdentifier(identifier)
-    if (let Some(_) <- typeNode as PrefixType) {
+    if (let _: PrefixType <- typeNode) {
         quote(
             $(varIdentifier)
         )

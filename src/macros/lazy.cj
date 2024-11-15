@@ -71,7 +71,7 @@ public macro Lazy(attr: Tokens, input: Tokens): Tokens {
         true
     }
     let decl = parseDecl(input)
-    if (let None <- decl as VarDecl) {
+    if ((decl as VarDecl).isNone()) {
         diagReport(
             ERROR, attr,
             "The expression must be a variable declaration",
