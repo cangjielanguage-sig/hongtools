@@ -5,3 +5,4 @@
 /target
 *.cj.macrocall
 *.gcda
+cjpm.lock

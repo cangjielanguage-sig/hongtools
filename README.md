@@ -17,6 +17,7 @@
 1. **自动实现接口** - Hongtools 提供了 `@HTSerializable`、`@HTEquatable`、`@HTToString`等宏，能够自动实现一些常用接口，避免代码冗长。
 2. **元编程能力** - Hongtools 提供了 `@Nameof` 宏，提高操作代码的能力，使开发者能以更高级的方式操作代码。
 3. **简化开发** - Hongtools 提供了 `@Lazy` 宏，简化常用代码实现。
+4. **资源嵌入** - Hongtools 提供了 `@EmbedString`、`@EmbedBytes` 资源嵌入宏，可将资源文件嵌入到变量中。
 
 ### 1.2 项目计划
 
@@ -52,6 +53,8 @@ hongtools 目前支持以下的宏:
 | `@HTHashable` | 接口实现 | 自动实现 `Hashable` 接口，可用于计算类的组合哈希值。 | 类前 |
 | `@Lazy` | 开发简化 | 自动将类中的成员转化为懒加载成员。 | 成员前 |
 | `@Nameof` | 元编程 | 获取标识符对应的名称字符串。 | 表达式 |
+| `@EmbedString` | 资源嵌入 | 将资源文件作为 UTF-8 字符串嵌入到变量内 | 表达式 |
+| `@EmbedBytes` | 资源嵌入 | 将资源文件作为字节数组嵌入到变量内 | 表达式 |
 
 
 ## <img alt="" src="./doc/readme-image/readme-icon-compile.png" style="display: inline-block;" width=3%/> 3 使用说明
@@ -198,6 +201,48 @@ main() {
 }
 ```
 
+
+#### 3.2.6 资源文件嵌入
+
+```cangjie
+package foo
+
+import hongtools.macros.*
+
+main() {
+    // 将会打印当前项目的 cjpm.toml 文件内容
+    println(@EmbedString("cjpm.toml"))
+    
+    // 将会打印当前项目的 cjpm.toml 文件内容的字节数组
+    println(@EmbedBytes("cjpm.toml"))
+}
+```
+
+> ⚠️ 受宏本身的限制，如果当前正在开发的项目为第三方库（可能会被其他项目引入），需要使用 `@EmbedString["模块名"]("路径")` 指定本项目模块名，否则无法进行定位。示例如下：
+
+```cangjie
+// 项目 foo
+package foo.bar
+
+import hongtools.macros.*
+
+public let cjpmStr: @EmbedString["foo"]("cjpm.toml")
+public let cjpmBytes: @EmbedBytes["foo"]("cjpm.toml")
+```
+
+```cangjie
+// 项目 caller
+package caller
+
+import foo.bar.*
+
+main() {
+    // 将会打印 foo 项目的 cjpm.toml 文件内容
+    println(cjpmStr)
+    // 将会打印 foo 项目的 cjpm.toml 文件内容的字节数组
+    println(cjpmBytes)
+}
+```
 
 ## <img alt="" src="./doc/readme-image/readme-icon-contribute.png" style="display: inline-block;" width=3%/> 4 参与贡献
 

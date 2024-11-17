@@ -1,3 +1,17 @@
+# [0.2.1]
+
+## Feature
+
++ 添加文件嵌入宏 `@EmbedString` `@EmbedBytes`，可将资源文件以字符串或字节数组的形式嵌入到变量内。
+
+## Bugfix
+
++ 暂无
+
+## Remove
+
++ 暂无
+
 # [0.2.0]
 
 ## Feature
