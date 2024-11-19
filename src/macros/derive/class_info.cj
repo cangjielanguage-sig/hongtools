@@ -7,7 +7,7 @@ public class ClassInfo {
     ) {}
 
     public static func from(token: Tokens): ClassInfo {
-        let classDecl = if (let v: ClassDecl <- parseDecl(token)) {
+        let classDecl = if (let Some(v) <- parseDecl(token) as ClassDecl) {
             v
         } else {
             throw IllegalArgumentException("请将宏修饰在类上")

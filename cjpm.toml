@@ -1,9 +1,8 @@
 [dependencies]
-  # toml4cj = { git = "https://gitcode.com/Cangjie-TPC/toml4cj" }
-  toml4cj = { git = "https://gitcode.com/PermissionDog/toml4cj" }
+  toml4cj = { git = "https://gitcode.com/Cangjie-TPC/toml4cj", commitId = "927fbc0f2d0f3acc29088402a88c659f17d43cbb" }
 
 [package]
-  cjc-version = "0.57.3"
+  cjc-version = "0.53.13"
   compile-option = "--debug-macro"
   description = "nothing here"
   link-option = ""

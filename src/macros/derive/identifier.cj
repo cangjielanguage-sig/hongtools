@@ -11,7 +11,7 @@ public struct Identifier {
     // 如: a b let
     public prop value: String {
         get() {
-            return rawValue.trimStart("`").trimEnd("`")
+            return rawValue.trimLeft("`").trimRight("`")
         }
     }
 

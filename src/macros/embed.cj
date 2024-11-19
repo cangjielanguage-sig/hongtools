@@ -1,7 +1,7 @@
 macro package hongtools.macros
 
 import std.fs.*
-import std.process.*
+import std.os.*
 import toml4cj.decoders.*
 
 // 参考项目 https://gitcode.com/zhangyin_gitcode/resembed/overview
@@ -220,7 +220,7 @@ public macro EmbedString(attr: Tokens, input: Tokens): Tokens {
 func getCjpmPath(module: String): Path {
     // toml4cj 仅支持读取扩展名为 .toml 的文件
     let commitId = try {
-        copy("cjpm.lock", to: "cjpm.lock.toml", overwrite: true)
+        File.copy("cjpm.lock", "cjpm.lock.toml", true)
         let decoder = Decoder()
         decoder.load("cjpm.lock.toml")
         let cjpm = decoder.decode()
@@ -229,9 +229,9 @@ func getCjpmPath(module: String): Path {
             cjpm["requires"].asObject()[module].asString().getValue()
         ).asObject()["commitId"].asString().getValue()
     } finally {
-        remove("cjpm.lock.toml")
+        File.delete("cjpm.lock.toml")
     }
-    return Process.current.homeDirectory
+    return homeDir().info.path
         .join(".cjpm").join("git")
         .join(module).join(commitId)
 }
