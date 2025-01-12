@@ -1,5 +1,5 @@
 [dependencies]
-  toml4cj = { git = "https://gitcode.com/Cangjie-TPC/toml4cj" }
+  toml4cj = { git = "https://gitcode.com/Cangjie-TPC/toml4cj", output-type = "static" }
 
 [package]
   cjc-version = "0.57.3"
