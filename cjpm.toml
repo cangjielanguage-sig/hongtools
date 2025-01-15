@@ -1,8 +1,8 @@
 [dependencies]
-  toml4cj = { git = "https://gitcode.com/Cangjie-TPC/toml4cj", output-type = "static" }
+  cangjie_toml = { git = "https://gitcode.com/PermissionDog/cangjie_toml" }
 
 [package]
-  cjc-version = "0.57.3"
+  cjc-version = "0.58.3"
   compile-option = "--debug-macro"
   description = "nothing here"
   link-option = ""
@@ -10,5 +10,5 @@
   output-type = "static"
   src-dir = ""
   target-dir = ""
-  version = "0.2.1"
+  version = "0.3.0"
   package-configuration = {}

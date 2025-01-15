@@ -27,7 +27,7 @@ public class ClassInfo {
 
         if (let Some(pcd) <- primaryCtorDecl) {
             for (funcParam in pcd.funcParams) {
-                ctorMembers.append(ClassCtorMember(
+                ctorMembers.add(ClassCtorMember(
                     funcParam.paramType,
                     Identifier.from(funcParam.identifier),
                     funcParam

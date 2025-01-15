@@ -11,7 +11,7 @@ public macro HTHashable(input: Tokens): Tokens {
     // 添加接口
     let refTypeOfHash = RefType(quote(Hashable))
 
-    classDecl.superTypes.append(refTypeOfHash)
+    classDecl.superTypes.add(refTypeOfHash)
 
     // 添加hash方法
     var quoteOfHash = quote(
@@ -39,7 +39,7 @@ public macro HTHashable(input: Tokens): Tokens {
     }
     )
 
-    classMember.memberFunc.append(FuncDecl(quoteOfHash))
+    classMember.memberFunc.add(FuncDecl(quoteOfHash))
 
     // 重新构造类
     classDecl.body.decls = classMember.decls()

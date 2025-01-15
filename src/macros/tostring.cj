@@ -9,7 +9,7 @@ public macro HTToString(input: Tokens): Tokens {
     // 添加接口
     let refTypeOfToString = RefType(quote(ToString))
 
-    classDecl.superTypes.append(refTypeOfToString)
+    classDecl.superTypes.add(refTypeOfToString)
 
     // 添加方法
     var quoteOfToString = quote(
@@ -52,7 +52,7 @@ public macro HTToString(input: Tokens): Tokens {
     quoteOfToString += quote(return builder.toString() 
     })
 
-    classMember.staticMemberFunc.append(FuncDecl(quoteOfToString))
+    classMember.staticMemberFunc.add(FuncDecl(quoteOfToString))
 
     // 重新构造类
     classDecl.body.decls = classMember.decls()

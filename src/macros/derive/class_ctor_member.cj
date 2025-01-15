@@ -16,7 +16,7 @@ public class ClassCtorMember {
                 isOption = true
                 unboxedTypeNode = prefixType.baseType
                 var newType = unboxedTypeNode.toTokens()
-                for (op in prefixType.prefixOps) {
+                for (_ in prefixType.prefixOps) {
                     newType = quote(Option<$(newType)>)
                 }
                 RefType(newType)

@@ -11,7 +11,7 @@ public macro HTEquatable(input: Tokens): Tokens {
     // 添加接口
     let refTypeOfEqual = RefType(quote(Equal<$(classDecl.identifier)>))
 
-    classDecl.superTypes.append(refTypeOfEqual)
+    classDecl.superTypes.add(refTypeOfEqual)
 
     // 添加 == 方法
     var quoteOfEqual = quote(
@@ -45,7 +45,7 @@ public macro HTEquatable(input: Tokens): Tokens {
 
     quoteOfEqual += quote(})
 
-    classMember.memberFunc.append(FuncDecl(quoteOfEqual))
+    classMember.memberFunc.add(FuncDecl(quoteOfEqual))
 
     // 添加 != 方法
     var quoteOfNotEqual = quote(
@@ -54,7 +54,7 @@ public macro HTEquatable(input: Tokens): Tokens {
         }
     )
 
-    classMember.memberFunc.append(FuncDecl(quoteOfNotEqual))
+    classMember.memberFunc.add(FuncDecl(quoteOfNotEqual))
 
     // 重新构造类
     classDecl.body.decls = classMember.decls()

@@ -38,18 +38,18 @@ public class ClassMember {
             match(i) {
                 case varDecl: VarDecl => 
                     if (isStaticVarDecl(varDecl)) {
-                        classMember.staticMemberVar.append(varDecl)
+                        classMember.staticMemberVar.add(varDecl)
                     } else {
-                        classMember.memberVar.append(varDecl)
+                        classMember.memberVar.add(varDecl)
                     }      
                 case funcDecl: FuncDecl => 
                     if (isStaticFuncDecl(funcDecl)) {
-                        classMember.staticMemberFunc.append(funcDecl)
+                        classMember.staticMemberFunc.add(funcDecl)
                     } else {
-                        classMember.memberFunc.append(funcDecl)
+                        classMember.memberFunc.add(funcDecl)
                     }
-                case primaryCtorDecl: PrimaryCtorDecl => classMember.primaryCtor.append(primaryCtorDecl)
-                case _ => classMember.unknown.append(i)
+                case primaryCtorDecl: PrimaryCtorDecl => classMember.primaryCtor.add(primaryCtorDecl)
+                case _ => classMember.unknown.add(i)
             }
         }
 
@@ -67,12 +67,12 @@ public class ClassMember {
     public func decls(){
         let declList = ArrayList<Decl>()
         
-        for (i in primaryCtor) { declList.append(i) }
-        for (i in memberVar) { declList.append(i) }
-        for (i in staticMemberVar) { declList.append(i) }
-        for (i in memberFunc) { declList.append(i) }
-        for (i in staticMemberFunc) { declList.append(i) }
-        for (i in unknown) { declList.append(i) }
+        for (i in primaryCtor) { declList.add(i) }
+        for (i in memberVar) { declList.add(i) }
+        for (i in staticMemberVar) { declList.add(i) }
+        for (i in memberFunc) { declList.add(i) }
+        for (i in staticMemberFunc) { declList.add(i) }
+        for (i in unknown) { declList.add(i) }
         
         return declList
     }
@@ -135,7 +135,7 @@ public func parseMemberVarInPriCtor(primaryCtorDecl: PrimaryCtorDecl) {
     let memberList = ArrayList<FuncParam>()
     for (i in primaryCtorDecl.funcParams) {
         if (isMemberVarInPriCtor(i)) {
-            memberList.append(i)
+            memberList.add(i)
         }
     }
     return memberList
@@ -198,7 +198,7 @@ public func parseParamList(attr: Tokens): Map<String, Expr> {
             attr.remove(0)
         }
 
-        assignMap.put(exprTokens[0].value, assignExpr.getOrThrow().rightExpr)
+        assignMap.add(exprTokens[0].value, assignExpr.getOrThrow().rightExpr)
     }
 
     return assignMap
@@ -264,7 +264,7 @@ public func splitIdentifierName(name: String): Iterable<String> {
     for (i in 0..nameRunes.size) {
         let char = name[i]
         if ((char.isAsciiUpperCase() && char != name[0]) || char == b'_') {
-            result.append(currentWord.toString())
+            result.add(currentWord.toString())
             currentWord.reset()
 
             if (char == b'_') {
@@ -276,7 +276,7 @@ public func splitIdentifierName(name: String): Iterable<String> {
     }
     
     if (currentWord.size != 0) {
-        result.append(currentWord.toString())
+        result.add(currentWord.toString())
     }
 
     result

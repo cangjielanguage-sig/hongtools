@@ -93,7 +93,7 @@ public macro HTBuilder(input: Tokens): Tokens {
         removeAllBackquote(classDecl.identifier.value) + "Builder"
     )
 
-    classMember.staticMemberFunc.append(FuncDecl(quote(
+    classMember.staticMemberFunc.add(FuncDecl(quote(
         public static func builder() {
             $(builderClassIdentifier)()
         }

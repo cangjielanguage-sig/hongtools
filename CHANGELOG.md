@@ -1,3 +1,18 @@
+# [0.3.0]
+
+## Feature
+
++ 更新仓颉版本 `0.58.3`
++ TOML 解析使用 `cangjie_toml` 替代 `toml4cj`
+
+## Bugfix
+
++ 暂无
+
+## Remove
+
++ 移除 `toml4cj` 依赖
+
 # [0.2.1]
 
 ## Feature
